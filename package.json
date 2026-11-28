@@ -10,7 +10,7 @@
     "animation",
     "text-to-video"
   ],
-  "author": "Raman",
+  "author": "Raman Ransubhe",
   "license": "MIT",
   "type": "module",
   "dependencies": {
