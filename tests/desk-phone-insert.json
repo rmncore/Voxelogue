@@ -1,0 +1,27 @@
+{
+  "title": "Desk phone insert reference check",
+  "set": "desk",
+  "seed": 53042,
+  "skyline": "reference",
+  "cast": {
+    "human": { "rig": "human" },
+    "mascot": { "rig": "mascot" }
+  },
+  "beats": [
+    {
+      "shot": "phone",
+      "speaker": "human",
+      "text": "Wait. When did you do all this?",
+      "phone": {
+        "title": "While you're away (Day 1 of 3)",
+        "items": [
+          { "text": "Website rebuilt, loads in 0.8s", "done": true },
+          { "text": "30 days of posts, scheduled", "done": true },
+          { "text": "14 competitors mapped", "done": true },
+          { "text": "Launch plan: phases 1-4", "done": true },
+          { "text": "3 customers said yes", "done": false, "revealAfter": 0.9 }
+        ]
+      }
+    }
+  ]
+}

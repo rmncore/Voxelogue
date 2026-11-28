@@ -1,0 +1,30 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandpa",
+    "description": "Grandpa · Rust knit vest",
+    "skin": "#5E3A2D",
+    "hair": "#928D85",
+    "hairStyle": "crop",
+    "color": "#E9DED0",
+    "cuff": "#75412F",
+    "pants": "#5E6847",
+    "shoes": "#3B2E27",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "vest",
+        "color": "#9A573B",
+        "trim": "#75412F"
+      },
+      "apron": null,
+      "pantsStyle": "chinos"
+    },
+    "beardStyle": "trimmed",
+    "beardColor": "#928D85"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Office worker",
+    "description": "Office worker · Oatmeal knit",
+    "skin": "#E4C2A8",
+    "hair": "#B88D56",
+    "hairStyle": "crop",
+    "color": "#AFC7D6",
+    "cuff": "#9E8B71",
+    "pants": "#343F54",
+    "shoes": "#34343A",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "sweater",
+        "color": "#C0AA89",
+        "trim": "#9E8B71"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

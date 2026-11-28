@@ -1,0 +1,16 @@
+{
+  "format": "voxel-mascot-v1",
+  "character": {
+    "rig": "mascot",
+    "displayName": "Tiny Sprite",
+    "description": "Tiny Sprite · Sky Blue",
+    "color": "#56BCEB",
+    "limbs": "#3287B4",
+    "shape": "cube",
+    "size": 0.6,
+    "legs": 2,
+    "eyeStyle": "sleepy",
+    "antenna": "none",
+    "holding": "none"
+  }
+}

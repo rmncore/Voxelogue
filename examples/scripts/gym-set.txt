@@ -1,0 +1,6 @@
+[gym:night]
+Host: The last set is finally done.
+Claude: The rack can rest until tomorrow.
+[gym:day]
+Host: The daylight makes the weights look lighter.
+Claude: We still have to put them back.

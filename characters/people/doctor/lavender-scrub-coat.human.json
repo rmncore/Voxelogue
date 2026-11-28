@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Doctor",
+    "description": "Doctor · Lab coat with lavender scrub top",
+    "skin": "#EED0BD",
+    "hair": "#674A37",
+    "hairStyle": "crop",
+    "color": "#B5A5C8",
+    "cuff": "#D4D7D4",
+    "pants": "#44464D",
+    "shoes": "#37383B",
+    "outfit": {
+      "shirtStyle": "scrubs",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "lab-coat",
+        "color": "#F0F0EC",
+        "trim": "#D4D7D4"
+      },
+      "apron": null,
+      "pantsStyle": "scrubs"
+    }
+  }
+}

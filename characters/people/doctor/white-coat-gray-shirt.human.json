@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Doctor",
+    "description": "Doctor · White coat over light gray shirt",
+    "skin": "#EED0BD",
+    "hair": "#674A37",
+    "hairStyle": "crop",
+    "color": "#D6D8DA",
+    "cuff": "#D5D7D5",
+    "pants": "#26364F",
+    "shoes": "#35363A",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "lab-coat",
+        "color": "#F0F0EC",
+        "trim": "#D5D7D5"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

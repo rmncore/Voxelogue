@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Gym coach",
+    "description": "Gym coach · Royal-blue training tee",
+    "skin": "#603E30",
+    "hair": "#211B18",
+    "hairStyle": "buzz",
+    "color": "#315FB7",
+    "cuff": "#315FB7",
+    "pants": "#292D35",
+    "shoes": "#282A2D",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "joggers"
+    }
+  }
+}

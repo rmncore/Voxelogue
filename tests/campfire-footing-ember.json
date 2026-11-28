@@ -1,0 +1,37 @@
+{
+  "title": "Claude Campfire nod",
+  "set": "desk",
+  "seed": 137,
+  "skyline": "reference",
+  "captionMode": "beat",
+  "cast": {
+    "host": {
+      "rig": "human"
+    },
+    "mascot": {
+      "reference": "../ember.mascot.json"
+    }
+  },
+  "beats": [
+    {
+      "set": "campfire",
+      "shot": "two",
+      "speaker": "mascot",
+      "text": "Here is the object.",
+      "action": "nod",
+      "actionAt": 0.1,
+      "actionDuration": 0.8,
+      "hold": 0.3
+    },
+    {
+      "set": "campfire",
+      "shot": "mascot",
+      "speaker": "mascot",
+      "text": "Here is the object.",
+      "action": "nod",
+      "actionAt": 0.1,
+      "actionDuration": 0.8,
+      "hold": 0.3
+    }
+  ]
+}

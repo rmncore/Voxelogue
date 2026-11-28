@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Shopkeeper",
+    "description": "Shopkeeper · Tan apron",
+    "skin": "#9D674B",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#44546B",
+    "cuff": "#C7C0B1",
+    "pants": "#45464A",
+    "shoes": "#302B28",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "stripe",
+      "patternColor": "#C7C0B1",
+      "outerwear": null,
+      "apron": {
+        "color": "#B58B5B",
+        "trim": "#876640"
+      },
+      "pantsStyle": "slacks"
+    }
+  }
+}

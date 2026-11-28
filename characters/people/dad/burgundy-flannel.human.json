@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Dad",
+    "description": "Dad · Burgundy flannel",
+    "skin": "#D4A47E",
+    "hair": "#65594C",
+    "hairStyle": "crop",
+    "color": "#783F48",
+    "cuff": "#4A5260",
+    "pants": "#626B4C",
+    "shoes": "#49392F",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "plaid",
+      "patternColor": "#4A5260",
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "chinos"
+    }
+  }
+}

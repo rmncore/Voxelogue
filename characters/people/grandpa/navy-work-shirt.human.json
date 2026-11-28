@@ -1,0 +1,26 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandpa",
+    "description": "Grandpa · Navy work shirt",
+    "skin": "#5E3A2D",
+    "hair": "#928D85",
+    "hairStyle": "crop",
+    "color": "#324A62",
+    "cuff": "#324A62",
+    "pants": "#B29A77",
+    "shoes": "#3A2C25",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "corduroy"
+    },
+    "beardStyle": "trimmed",
+    "beardColor": "#928D85"
+  }
+}

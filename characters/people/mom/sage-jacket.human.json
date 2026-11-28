@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Mom",
+    "description": "Mom · Sage jacket",
+    "skin": "#8B5942",
+    "hair": "#2B211F",
+    "hairStyle": "shoulder-length",
+    "color": "#E5B94D",
+    "cuff": "#53644E",
+    "pants": "#283746",
+    "shoes": "#49392F",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "chore-jacket",
+        "color": "#74866A",
+        "trim": "#53644E"
+      },
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}

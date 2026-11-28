@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Barista",
+    "description": "Barista · Terracotta shirt with charcoal apron",
+    "skin": "#D5AA85",
+    "hair": "#2D211B",
+    "hairStyle": "bun",
+    "color": "#AA6045",
+    "cuff": "#AA6045",
+    "pants": "#555A42",
+    "shoes": "#2B2928",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": {
+        "color": "#45464A",
+        "trim": "#303136"
+      },
+      "pantsStyle": "slacks"
+    }
+  }
+}

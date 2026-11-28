@@ -1,0 +1,31 @@
+{
+  "title": "Held phone spin clearance across sets",
+  "set": "desk",
+  "seed": 52,
+  "cast": {
+    "human": { "rig": "human" },
+    "claude": {
+      "rig": "mascot",
+      "displayName": "Claude",
+      "color": "#c45336",
+      "limbs": "#9f3324",
+      "shape": "cube",
+      "size": 1,
+      "width": 1,
+      "height": 1,
+      "legs": 4,
+      "eyeStyle": "tall",
+      "eyeSpacing": 1,
+      "holding": "phone"
+    }
+  },
+  "beats": [
+    { "set": "campfire", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand at Campfire.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 },
+    { "set": "office", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand in the Office.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 },
+    { "set": "cafe", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand in the Cafe.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 },
+    { "set": "podcast", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand in the Podcast room.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 },
+    { "set": "desk", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand at the Desk.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 },
+    { "set": "gym", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand in the Gym.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 },
+    { "set": "shop", "shot": "two", "speaker": "claude", "text": "The phone stays in my hand in the Shop.", "action": "spin", "actionAt": 0.10, "actionDuration": 1.25 }
+  ]
+}

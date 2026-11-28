@@ -1,0 +1,16 @@
+{
+  "format": "voxel-mascot-v1",
+  "character": {
+    "rig": "mascot",
+    "displayName": "Tiny Sprite",
+    "description": "Tiny Sprite · Azure",
+    "color": "#2477D4",
+    "limbs": "#18539B",
+    "shape": "cube",
+    "size": 0.6,
+    "legs": 2,
+    "eyeStyle": "sleepy",
+    "antenna": "none",
+    "holding": "none"
+  }
+}

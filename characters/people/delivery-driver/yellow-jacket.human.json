@@ -1,0 +1,29 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Delivery driver",
+    "description": "Delivery driver · Bright yellow delivery jacket",
+    "skin": "#AA7253",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#28415C",
+    "cuff": "#B8972D",
+    "pants": "#243E5E",
+    "shoes": "#303034",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "hi-vis-jacket",
+        "color": "#E3BE36",
+        "trim": "#B8972D",
+        "reflective": "#F1E8C6"
+      },
+      "apron": null,
+      "pantsStyle": "cargo"
+    }
+  }
+}

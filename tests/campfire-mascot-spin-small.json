@@ -1,0 +1,27 @@
+{
+  "title": "Campfire small mascot spin regression",
+  "set": "campfire",
+  "seed": 137,
+  "skyline": "reference",
+  "captionMode": "beat",
+  "cast": {
+    "host": {
+      "rig": "human"
+    },
+    "mascot": {
+      "reference": "fixtures/campfire-small.mascot.json",
+      "holding": "none"
+    }
+  },
+  "beats": [
+    {
+      "shot": "two",
+      "speaker": "mascot",
+      "text": "The small mascot keeps turning.",
+      "action": "spin",
+      "actionAt": 0.4,
+      "actionDuration": 0.8,
+      "hold": 0.8
+    }
+  ]
+}

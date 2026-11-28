@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teacher",
+    "description": "Teacher · Teal blouse",
+    "skin": "#B98566",
+    "hair": "#382923",
+    "hairStyle": "curls",
+    "color": "#438D8C",
+    "cuff": "#438D8C",
+    "pants": "#B99A70",
+    "shoes": "#51433B",
+    "outfit": {
+      "shirtStyle": "blouse",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

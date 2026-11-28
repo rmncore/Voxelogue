@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teacher",
+    "description": "Teacher · Mustard knit vest",
+    "skin": "#B98566",
+    "hair": "#382923",
+    "hairStyle": "curls",
+    "color": "#98B9C8",
+    "cuff": "#A57F28",
+    "pants": "#6A553F",
+    "shoes": "#43352C",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "vest",
+        "color": "#C59C34",
+        "trim": "#A57F28"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

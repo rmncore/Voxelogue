@@ -1,0 +1,15 @@
+{
+  "title": "Desk moving mascot audit",
+  "set": "desk",
+  "seed": 137,
+  "skyline": "reference",
+  "captionMode": "beat",
+  "cast": {
+    "host": {"rig": "human"},
+    "ember": {"reference": "../ember.mascot.json"}
+  },
+  "beats": [
+    {"shot": "human", "speaker": "host", "text": "Show me.", "camera": "ots", "hold": 0.4},
+    {"shot": "mascot", "speaker": "ember", "text": "Watch me turn around now.", "camera": "ots", "action": "spin", "actionAt": 0.1, "actionDuration": 1.5, "hold": 1.0}
+  ]
+}

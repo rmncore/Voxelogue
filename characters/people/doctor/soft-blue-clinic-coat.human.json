@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Doctor",
+    "description": "Doctor · Soft-blue clinic coat with gray tee",
+    "skin": "#EED0BD",
+    "hair": "#674A37",
+    "hairStyle": "crop",
+    "color": "#D1D2CF",
+    "cuff": "#789FB4",
+    "pants": "#23334B",
+    "shoes": "#35373A",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "clinic-jacket",
+        "color": "#9FC2D4",
+        "trim": "#789FB4"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

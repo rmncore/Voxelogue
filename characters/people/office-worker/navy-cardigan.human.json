@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Office worker",
+    "description": "Office worker · Navy cardigan",
+    "skin": "#E4C2A8",
+    "hair": "#B88D56",
+    "hairStyle": "crop",
+    "color": "#F2EEE6",
+    "cuff": "#253448",
+    "pants": "#59606A",
+    "shoes": "#33343A",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "cardigan",
+        "color": "#34445C",
+        "trim": "#253448"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

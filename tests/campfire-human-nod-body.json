@@ -1,0 +1,20 @@
+{
+  "title": "Campfire human nod body join audit",
+  "set": "campfire",
+  "seed": 517,
+  "cast": {
+    "human": { "rig": "human" },
+    "mascot": { "rig": "mascot", "reference": "../ember.mascot.json" }
+  },
+  "beats": [
+    {
+      "shot": "wide",
+      "speaker": "human",
+      "text": "Let me think about this for a moment.",
+      "action": "nod",
+      "actionAt": 0,
+      "actionDuration": 1.6,
+      "hold": 0.4
+    }
+  ]
+}

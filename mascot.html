@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voxel Mascot Studio</title>
+<style>
+  :root { color-scheme: light; --ink:#19191b; --muted:#77777d; --line:#e8e8ec; --blue:#316de4; --blue-soft:#edf4ff; --canvas:#e5e5e7; --sidebar:#f6f6f7 }
+  * { box-sizing:border-box }
+  body { margin:0; background:#fff; color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif }
+  button,input,select,textarea { font:inherit }
+  button { color:inherit; cursor:pointer }
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #9bb9ff; outline-offset:2px }
+  .sidebar { position:fixed; inset:10px auto 10px 10px; z-index:3; width:252px; padding:20px 13px; display:flex; flex-direction:column; border:1px solid #ececee; border-radius:22px; background:radial-gradient(#e7e7ea 1px,var(--sidebar) 1px) 0 0/9px 9px }
+  .brand { display:flex; align-items:center; gap:10px; padding:0 8px 18px; font-size:19px; letter-spacing:-.03em }
+  .brand-mark { width:27px; height:27px; display:grid; place-items:center; border-radius:50%; background:#202126; color:#fff; font-size:13px; font-weight:700 }
+  .nav-toggle { display:none; width:40px; height:40px; place-items:center; border:1px solid #e4e4e8; border-radius:10px; background:#fff; font-size:20px; line-height:1 }
+  .new-story { padding:11px 13px; border:1px solid #e7e7eb; border-radius:12px; background:#fff; text-align:left }
+  .nav-label { margin:22px 11px 8px; color:#8a8a91; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase }
+  .navigation { display:grid; gap:4px }
+  .navigation a { display:flex; gap:12px; align-items:center; min-height:40px; padding:0 11px; border-radius:10px; color:#55555c; text-decoration:none }
+  .navigation a.active { background:#e8e8eb; color:#222227; font-weight:650 }
+  .nav-symbol { width:17px; text-align:center; font-size:15px }
+  .sidebar-note { margin:auto 11px 7px; color:#88888e; font-size:11px }
+  main { width:min(1520px,calc(100% - max(292px,20vw) - 5vw)); margin:32px 3vw 34px max(292px,20vw) }
+  .page-header { margin-bottom:18px }
+  h1,h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; letter-spacing:-.045em }
+  h1 { margin:0 0 7px; font-size:48px; line-height:1.05 }
+  .page-header p { margin:0; color:var(--muted) }
+  .cast { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:22px 0 17px }
+  .cast-items { display:flex; flex-wrap:wrap; gap:8px }
+  .cast-card,.new-mascot { min-height:46px; padding:7px 14px; border:1px solid var(--line); border-radius:13px; background:#fff; text-align:left }
+  .cast-card[aria-current="true"] { border-color:#a6c0f4; background:var(--blue-soft) }
+  .cast-card strong,.cast-card small { display:block }
+  .cast-card small { margin-top:2px; color:var(--muted); font-size:11px }
+  .new-mascot { border-style:dashed; color:#55555c }
+  .workspace { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(365px,.75fr); gap:14px; align-items:start }
+  .stage { position:relative; min-height:620px; height:min(70vh,760px); overflow:hidden; border-radius:22px; background:var(--canvas) }
+  .stage canvas { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; cursor:grab }
+  .stage canvas:active { cursor:grabbing }
+  .identity,.view-switch,.stage-actions,.drag-hint { position:absolute; z-index:1 }
+  .identity { top:18px; left:20px; pointer-events:none }
+  .identity h2 { margin:0; font-size:34px; line-height:1.05 }
+  .identity p { margin:4px 0 0; color:#77777d; font-size:12px }
+  .view-switch { top:16px; right:16px; display:flex; gap:4px; padding:4px; border-radius:12px; background:#fff9 }
+  .view-switch button,.stage-actions button { padding:8px 11px; border:1px solid transparent; border-radius:10px; background:#fff; font-size:12px }
+  .view-switch button[aria-pressed="true"] { border-color:#d5d6da; background:#f2f2f4 }
+  .stage-actions { bottom:16px; left:16px; display:flex; flex-wrap:wrap; gap:7px }
+  .stage-actions button { box-shadow:0 1px 2px #00000013 }
+  .drag-hint { right:18px; bottom:22px; color:#77777d; font-size:10px; letter-spacing:.08em; text-transform:uppercase; pointer-events:none }
+  .editor { min-width:0; max-height:calc(100vh - 64px); overflow-y:auto; border:1px solid #e9e9ec; border-radius:22px; background:#fff; scrollbar-color:#c9c9ce transparent }
+  .form-head { padding:18px 18px 10px }
+  .field { display:grid; gap:5px; margin:0 0 12px; color:#77777d; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase }
+  .field input[type=text] { width:100%; min-height:42px; padding:9px 11px; border:1px solid #e1e1e5; border-radius:10px; background:#fff; color:var(--ink); font-size:14px; font-weight:400; letter-spacing:0; text-transform:none }
+  .kind-switch { display:grid; grid-template-columns:1fr 1fr; padding:4px; border-radius:12px; background:#f1f1f3 }
+  .kind-switch span { padding:8px 9px; border-radius:9px; color:#77777d; text-align:center; font-size:12px; font-weight:500; letter-spacing:0; text-transform:none }
+  .kind-switch .selected { background:#fff; color:#24242a; box-shadow:0 1px 3px #00000012 }
+  .tabs { position:sticky; top:0; z-index:2; display:flex; gap:0; padding:0 11px; border-bottom:1px solid #eee; background:#fff }
+  .tabs button { flex:1; padding:12px 5px 10px; border:0; border-bottom:2px solid transparent; background:none; color:#707078; font-size:12px }
+  .tabs button[aria-selected="true"] { border-bottom-color:var(--blue); color:#24242a; font-weight:650 }
+  .tabpanel { min-height:208px; padding:15px 18px 18px }
+  .panel-title { margin:0 0 9px; font-size:12px; font-weight:650 }
+  .helper { margin:8px 0 0; color:#77777d; font-size:11px; line-height:1.45 }
+  fieldset { min-width:0; margin:0 0 16px; padding:0; border:0 }
+  legend,.control-label { margin-bottom:8px; color:#73737a; font-size:11px; font-weight:650 }
+  .swatches { display:flex; flex-wrap:wrap; gap:8px }
+  .swatch { position:relative; width:30px; height:30px; cursor:pointer }
+  .swatch input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap }
+  .swatch-chip { display:block; width:30px; height:30px; border:2px solid #fff; border-radius:50%; background:var(--swatch); box-shadow:0 0 0 1px #d9d9de }
+  .swatch input:checked + .swatch-chip { box-shadow:0 0 0 2px var(--blue) }
+  .swatch input:focus-visible + .swatch-chip { outline:3px solid #9bb9ff; outline-offset:3px }
+  .custom-colour { display:flex; align-items:center; gap:8px; margin-top:10px; color:#62626b; font-size:12px }
+  .custom-colour label { display:flex; gap:7px; align-items:center }
+  .custom-colour input[type=color] { width:32px; height:28px; padding:2px; border:1px solid #dedee4; border-radius:6px; background:white }
+  .choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+  .choice-grid.three { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .option,.voice-card { position:relative; display:flex; align-items:flex-start; gap:8px; min-height:40px; padding:9px 10px; border:1px solid #e3e3e7; border-radius:10px; background:#fff; cursor:pointer; font-size:12px }
+  .option input,.voice-card input { position:static; width:14px; height:14px; flex:0 0 14px; margin:1px 0 0; accent-color:var(--blue) }
+  .option:has(input:checked),.voice-card:has(input:checked) { border-color:#a9c1f3; background:var(--blue-soft) }
+  .option:focus-within,.voice-card:focus-within { outline:3px solid #9bb9ff; outline-offset:2px }
+  .option small,.voice-card small { display:block; margin-top:2px; color:#77777d; font-size:10px; line-height:1.35 }
+  .range-row { display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:center; margin:13px 0 16px }
+  .range-row label { color:#73737a; font-size:11px }
+  .range-row output { color:#55555c; font-size:11px; font-variant-numeric:tabular-nums }
+  .range-row input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--blue) }
+  .text-field { display:grid; gap:5px; margin:13px 0; color:#73737a; font-size:11px }
+  .text-field input,.text-field textarea { min-height:38px; padding:8px 10px; border:1px solid #dedee4; border-radius:9px; background:#fff; font:inherit; color:var(--ink); resize:vertical }
+  .save-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 17px; border-top:1px solid #eee; color:#67676f; font-size:11px }
+  .save-dot { display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:#37a777; vertical-align:middle }
+  .save-row button,.utility-actions button { padding:7px 9px; border:1px solid #e3e3e7; border-radius:9px; background:#fff; font-size:11px }
+  .utility-actions { display:flex; justify-content:flex-end; gap:7px; padding:0 17px 10px }
+  .utility-actions button:disabled { color:#aaa; cursor:not-allowed }
+  .submit-row { display:flex; gap:8px; padding:0 17px 16px }
+  .submit-row button { padding:10px 12px; border:1px solid #e2e2e6; border-radius:10px; background:#fafafa; font-size:12px }
+  .submit-row .primary { flex:1; border-color:#202024; background:#202024; color:#fff; font-weight:600 }
+  #status { min-height:1.3em; margin:0; padding:0 17px 13px; color:#585861; font-size:11px }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0 }
+  @media(max-width:1180px) { .sidebar { width:215px } main { width:calc(100% - 260px); margin-left:240px } .workspace { grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr) } }
+  @media(max-width:860px) {
+    .sidebar { position:relative; inset:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; width:auto; height:auto; margin:8px; padding:12px; border-radius:16px }
+    .brand { grid-column:1; padding:0 }
+    .new-story,.sidebar .nav-label,.sidebar .navigation,.sidebar-note { display:none }
+    .nav-toggle { display:grid; grid-column:2; grid-row:1 }
+    .sidebar.nav-open .nav-label { display:block; grid-column:1/-1; margin:2px 2px 0 }
+    .sidebar.nav-open .navigation { display:grid; grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+    .sidebar.nav-open .navigation a { justify-content:center; gap:6px; min-height:44px; padding:0 5px }
+    .sidebar.nav-open .sidebar-note { display:block; grid-column:1/-1; margin:0 2px 2px }
+    main { width:auto; margin:25px 14px }
+    .workspace { grid-template-columns:1fr }
+    .stage { min-height:420px; height:55vh }
+    .editor { max-height:none }
+  }
+  @media(max-width:520px) { h1 { font-size:40px } .stage { min-height:350px; height:52vh } .choice-grid.three { grid-template-columns:repeat(2,minmax(0,1fr)) } .cast-card,.new-mascot { min-height:40px } }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important } }
+
+  /* Local recreations of Voxel Video Generation's Sets and Library workflows. */
+  .navigation a { transition:background .16s ease,color .16s ease }
+  .navigation a:hover { background:#eeeeef; color:#222227 }
+  .page { min-height:calc(100vh - 64px) }
+  .sets-workspace,.library-workspace { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(340px,.72fr); gap:14px; align-items:start }
+  .library-workspace { grid-template-columns:minmax(0,1.2fr) minmax(420px,1fr) }
+  .sets-header { display:flex; align-items:flex-start; justify-content:space-between; gap:20px }
+  .sets-header .primary { flex:0 0 auto; margin-top:7px; padding:11px 15px; border:0; border-radius:10px; background:#2869e8; color:#fff; font-size:12px; font-weight:600; box-shadow:0 2px 6px #2869e835 }
+  .sets-preview-column { min-width:0; display:grid; gap:12px }
+  .set-stage,.library-stage { position:relative; min-width:0; min-height:600px; height:min(70vh,760px); overflow:hidden; border-radius:22px; background:#141421 }
+  .set-stage { min-height:0; height:auto; aspect-ratio:16/10 }
+  .set-stage-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:42px }
+  .set-stage-copy { min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:10px }
+  .set-stage-copy strong { font-family:Georgia,"Times New Roman",serif; font-size:23px; font-weight:400; letter-spacing:-.04em }
+  .set-stage-copy p { margin:0; color:#77777d; font-size:12px }
+  .set-stage-footer .light-options { flex:0 0 auto; margin:0 }
+  .sets-workspace > .reference-panel,.library-workspace > .reference-panel { max-height:none; overflow:visible; padding:0; border:0; border-radius:0; background:transparent }
+  .library-stage { position:sticky; top:28px }
+  .set-stage canvas,.library-stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
+  .stage-meta { position:absolute; z-index:1; left:18px; bottom:18px; max-width:min(520px,calc(100% - 36px)); padding:13px 15px; border:1px solid #ffffff42; border-radius:13px; background:#12131cba; color:#fff; backdrop-filter:blur(10px) }
+  .stage-meta strong { display:block; font-size:15px; font-weight:650 }
+  .stage-meta p { margin:4px 0 0; color:#dedee5; font-size:12px }
+  .stage-badge { position:absolute; z-index:1; top:17px; left:18px; padding:6px 9px; border:1px solid #ffffff3b; border-radius:999px; background:#12131caa; color:#fff; font-size:10px; letter-spacing:.08em; text-transform:uppercase; backdrop-filter:blur(8px) }
+  .stage-controls { position:absolute; z-index:1; right:15px; bottom:16px; display:flex; flex-wrap:wrap; gap:6px }
+  .stage-controls button { padding:7px 10px; border:1px solid #ffffff50; border-radius:9px; background:#ffffffec; font-size:11px }
+  .stage-controls button[aria-pressed="true"] { background:#dfe9ff; border-color:#a9c1f3 }
+  .reference-panel { min-width:0; max-height:calc(100vh - 64px); overflow:auto; padding:18px; border:1px solid #e9e9ec; border-radius:22px; background:#fff }
+  .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; font-size:13px; font-weight:650 }
+  .panel-heading small { color:#8a8a91; font-size:10px; font-weight:500 }
+  .set-list { display:grid; gap:8px }
+  .set-card { display:grid; grid-template-columns:58px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; padding:9px; border:1px solid #e4e4e8; border-radius:12px; background:#fff; text-align:left; transition:border .15s,background .15s }
+  .set-card:hover { border-color:#c8d5ef }
+  .set-card[aria-pressed="true"] { border-color:#a7bfed; background:#f3f7ff }
+  .set-thumb { display:grid; place-items:center; width:58px; height:48px; overflow:hidden; border-radius:9px; background:var(--thumb,#191a2d); color:#fff; font-size:20px }
+  .set-thumb svg { width:100%; height:100% }
+  .set-card strong,.set-card small { display:block }
+  .set-card strong { font-size:12px; font-weight:650 }
+  .set-card small { margin-top:3px; color:#77777d; font-size:10px; line-height:1.35 }
+  .set-light { color:#77777d; font-size:10px; white-space:nowrap }
+  .section-rule { height:1px; margin:18px 0; background:#ededf0 }
+  .place-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+  .place-grid button,.pill-row button,.library-tabs button { padding:7px 8px; border:1px solid #e4e4e8; border-radius:9px; background:#fff; color:#55555c; font-size:10px; text-align:center }
+  .place-grid button:hover,.pill-row button:hover,.library-tabs button:hover { border-color:#c6d4ee }
+  .place-grid button[aria-pressed="true"],.pill-row button[aria-checked="true"] { border-color:#a9c1f3; background:#edf4ff; color:#284f9e }
+  .helper-note { margin:9px 0 0; color:#7a7a82; font-size:10px; line-height:1.5 }
+  .light-options { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 15px }
+  .light-options button { padding:6px 9px; border:1px solid #e3e3e7; border-radius:999px; background:#fff; color:#606068; font-size:10px }
+  .light-options button[aria-pressed="true"] { border-color:#9db8ed; background:#edf4ff; color:#284f9e }
+  .reference-actions { display:flex; gap:7px; margin-top:12px }
+  .reference-actions button { flex:1; padding:9px; border:1px solid #e2e2e6; border-radius:10px; background:#fafafa; font-size:11px }
+  .reference-actions .primary { border-color:#202024; background:#202024; color:#fff; font-weight:600 }
+  .library-tabs { display:flex; gap:5px; margin:18px 0 13px; padding:4px; border:1px solid #e8e8ec; border-radius:12px; background:#f7f7f8 }
+  .library-tabs button { flex:1; border-color:transparent; background:transparent; font-size:11px }
+  .library-tabs button[aria-selected="true"] { border-color:#e4e4e8; background:#fff; color:#222227; box-shadow:0 1px 2px #0000000a }
+  .library-intro { margin:0 0 13px; color:#77777d; font-size:13px }
+  .library-items { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+  .library-item { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:8px; width:100%; min-height:112px; padding:12px; border:1px solid #e4e4e8; border-radius:13px; background:#fff; text-align:left }
+  .library-item:hover { border-color:#c9d6f0 }
+  .library-item[aria-checked="true"] { border-color:#a9c1f3; background:#edf4ff }
+  .item-icon { order:2; display:inline-flex; align-items:center; flex:0 0 auto; width:auto; height:auto; margin-top:4px; padding:4px 6px; border-radius:6px; background:#f1f2f5; color:#62626b; font:10px/1.2 ui-monospace,"Cascadia Code",monospace }
+  .library-item[aria-checked="true"] .item-icon { background:#dce8ff; color:#315da9 }
+  .library-item strong { display:block; font-size:11px; font-weight:600 }
+  .library-item small { display:block; margin-top:2px; color:#77777d; font-size:10px }
+  .mood-block { margin:12px 0 0; padding-top:12px; border-top:1px solid #eee }
+  .pill-row { display:flex; flex-wrap:wrap; gap:5px }
+  .sample-copy { margin:13px 0 0; padding:12px; border:1px solid #e8e8ec; border-radius:11px; background:#fafafa; color:#64646c; font-size:11px; line-height:1.6; white-space:pre-line }
+  .format-end { margin:10px 0 0; color:#77777d; font-size:10px }
+  .library-stage .stage-meta { max-width:calc(100% - 36px) }
+  .empty-caption { position:absolute; top:18px; left:18px; z-index:1; color:#ffffffad; font-size:10px; text-transform:uppercase; letter-spacing:.1em }
+  @media(max-width:1180px) { .sets-workspace,.library-workspace { grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr) } .library-items { grid-template-columns:repeat(2,minmax(0,1fr)) } .set-stage { min-height:0 } .library-stage { min-height:520px } }
+  @media(max-width:860px) { .sets-workspace,.library-workspace { grid-template-columns:1fr } .set-stage-footer { align-items:flex-start; flex-direction:column } .library-stage { position:relative; top:auto; min-height:420px; height:55vh } }
+  @media(max-width:520px) { .sets-header { align-items:stretch; flex-direction:column } .sets-header .primary { align-self:flex-start; margin-top:0 } .set-stage { min-height:0 } .library-stage { min-height:360px; height:48vh } .place-grid,.library-items { grid-template-columns:repeat(2,minmax(0,1fr)) } .reference-panel { padding:0 } .set-card { grid-template-columns:50px minmax(0,1fr); } .set-thumb { width:50px; height:44px } .set-light { grid-column:2; margin-top:-6px } }
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","./vendor/three.module.js":"./node_modules/three/build/three.module.js"}}</script>
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">V</span><strong>Voxel Studio</strong></div>
+  <button class="new-story" type="button" disabled aria-disabled="true">＋ New story</button>
+  <p class="nav-label">Studio</p>
+  <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="studio-navigation" aria-expanded="false" aria-label="Open studio navigation" title="Open studio navigation">☰</button>
+  <nav class="navigation" id="studio-navigation" aria-label="Studio">
+    <a href="#characters" class="active" aria-current="page" data-page-link="characters"><span class="nav-symbol">▦</span>Characters</a>
+    <a href="#sets" data-page-link="sets"><span class="nav-symbol">▧</span>Sets</a>
+    <a href="#library" data-page-link="library"><span class="nav-symbol">◫</span>Library</a>
+  </nav>
+  <p class="sidebar-note">Build a mascot, choose a set, and keep reel references together.</p>
+</aside>
+<main id="characters" class="page">
+  <header class="page-header">
+    <h1>Characters</h1>
+    <p>Your mascots stay consistent across sets, scenes, and reels.</p>
+  </header>
+  <nav class="cast" aria-label="Your characters">
+    <div class="cast-items" id="cast-items"></div>
+    <button class="new-mascot" id="new-mascot" type="button">＋ New mascot</button>
+  </nav>
+  <section class="workspace">
+    <div class="stage">
+      <canvas id="preview" aria-label="Rotating 3D mascot preview"></canvas>
+      <div class="identity"><h2 id="preview-name">Claude</h2><p id="preview-subtitle">Mascot · @claude</p></div>
+      <div class="view-switch" aria-label="Preview framing">
+        <button id="full" type="button" aria-pressed="true">Full body</button>
+        <button id="close" type="button" aria-pressed="false">Close-up</button>
+      </div>
+      <div class="stage-actions">
+        <button id="hear" type="button">Hear voice</button>
+        <button id="surprise" type="button">Surprise me</button>
+        <button id="still" type="button" aria-pressed="false">Hold still</button>
+      </div>
+      <small class="drag-hint">Drag to spin</small>
+    </div>
+    <form class="editor" id="mascot-form">
+      <div class="form-head">
+        <label class="field">Name<input name="displayName" type="text" value="Claude" maxlength="40" required></label>
+        <label class="field">Who they are<input name="description" type="text" value="Eager, a little dramatic" maxlength="160" placeholder="Our mascot: eager, a little dramatic"></label>
+        <div class="field">Kind<div class="kind-switch" aria-label="Mascot kind"><span>Person</span><span class="selected">Mascot block</span></div></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Customize">
+        <button type="button" role="tab" id="describe-tab" aria-controls="describe" aria-selected="false">Describe</button>
+        <button type="button" role="tab" id="body-tab" aria-controls="body" aria-selected="true">Body</button>
+        <button type="button" role="tab" id="face-tab" aria-controls="face" aria-selected="false">Face</button>
+        <button type="button" role="tab" id="holding-tab" aria-controls="holding" aria-selected="false">Holding</button>
+        <button type="button" role="tab" id="voice-tab" aria-controls="voice" aria-selected="false">Voice</button>
+      </div>
+      <div role="tabpanel" id="describe" class="tabpanel" aria-labelledby="describe-tab" hidden>
+        <p class="panel-title">Describe your mascot</p>
+        <label class="text-field">Character notes<textarea name="descriptionPrompt" rows="3" maxlength="240" placeholder="A tall green box with sleepy eyes and a dramatic personality"></textarea></label>
+        <p class="helper">Use these notes to keep the mascot's look and personality consistent when Codex plans the reel.</p>
+      </div>
+      <div role="tabpanel" id="body" class="tabpanel" aria-labelledby="body-tab">
+        <fieldset>
+          <legend>Colour</legend>
+          <div class="swatches" role="radiogroup" aria-label="Colour">
+            <label class="swatch" title="Terracotta"><input type="radio" name="color" value="#de5f2c" checked><span class="swatch-chip" style="--swatch:#de5f2c"></span><span class="sr-only">Terracotta #de5f2c</span></label>
+            <label class="swatch" title="Amber"><input type="radio" name="color" value="#f2b134"><span class="swatch-chip" style="--swatch:#f2b134"></span><span class="sr-only">Amber #f2b134</span></label>
+            <label class="swatch" title="Green"><input type="radio" name="color" value="#5fb37a"><span class="swatch-chip" style="--swatch:#5fb37a"></span><span class="sr-only">Green #5fb37a</span></label>
+            <label class="swatch" title="Blue"><input type="radio" name="color" value="#3a8fd6"><span class="swatch-chip" style="--swatch:#3a8fd6"></span><span class="sr-only">Blue #3a8fd6</span></label>
+            <label class="swatch" title="Violet"><input type="radio" name="color" value="#7a4fc4"><span class="swatch-chip" style="--swatch:#7a4fc4"></span><span class="sr-only">Violet #7a4fc4</span></label>
+            <label class="swatch" title="Pink"><input type="radio" name="color" value="#e86a9a"><span class="swatch-chip" style="--swatch:#e86a9a"></span><span class="sr-only">Pink #e86a9a</span></label>
+            <label class="swatch" title="Ivory"><input type="radio" name="color" value="#f4efe6"><span class="swatch-chip" style="--swatch:#f4efe6"></span><span class="sr-only">Ivory #f4efe6</span></label>
+            <label class="swatch" title="Charcoal"><input type="radio" name="color" value="#2b2b33"><span class="swatch-chip" style="--swatch:#2b2b33"></span><span class="sr-only">Charcoal #2b2b33</span></label>
+          </div>
+          <div class="custom-colour"><label><input type="radio" name="color" value="custom"> Any colour</label><input aria-label="Custom mascot colour" name="customColor" type="color" value="#de5f2c"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Shape</legend>
+          <div class="choice-grid">
+            <label class="option"><input type="radio" name="shape" value="cube" checked><span>Cube<small>Classic block</small></span></label>
+            <label class="option"><input type="radio" name="shape" value="tall"><span>Tall<small>Upright body</small></span></label>
+            <label class="option"><input type="radio" name="shape" value="wide"><span>Wide<small>Broad body</small></span></label>
+            <label class="option"><input type="radio" name="shape" value="fluffy"><span>Fluffy<small>Soft silhouette</small></span></label>
+          </div>
+        </fieldset>
+        <div class="range-row"><label for="size">Size</label><output id="size-value" for="size">1.00</output><input id="size" name="size" type="range" min=".7" max="1.3" step=".01" value="1"></div>
+        <fieldset>
+          <legend>Legs</legend>
+          <div class="choice-grid three">
+            <label class="option"><input type="radio" name="legs" value="4" checked><span>4 legs</span></label>
+            <label class="option"><input type="radio" name="legs" value="2"><span>2 legs</span></label>
+            <label class="option"><input type="radio" name="legs" value="0"><span>0 legs</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div role="tabpanel" id="face" class="tabpanel" aria-labelledby="face-tab" hidden>
+        <fieldset><legend>Eyes</legend><div class="choice-grid three">
+          <label class="option"><input type="radio" name="eyeStyle" value="tall" checked><span>Tall</span></label>
+          <label class="option"><input type="radio" name="eyeStyle" value="dots"><span>Dots</span></label>
+          <label class="option"><input type="radio" name="eyeStyle" value="wide"><span>Wide</span></label>
+          <label class="option"><input type="radio" name="eyeStyle" value="happy"><span>Happy</span></label>
+          <label class="option"><input type="radio" name="eyeStyle" value="sleepy"><span>Sleepy</span></label>
+          <label class="option"><input type="radio" name="eyeStyle" value="terminal"><span>Terminal</span></label>
+        </div></fieldset>
+        <label class="text-field">Logo mark<input type="text" name="logoMark" value="" maxlength="5" placeholder="Short mark"></label>
+        <fieldset><legend>Antenna</legend><div class="choice-grid">
+          <label class="option"><input type="radio" name="antenna" value="none" checked><span>None</span></label>
+          <label class="option"><input type="radio" name="antenna" value="bulb"><span>Bulb</span></label>
+        </div></fieldset>
+      </div>
+      <div role="tabpanel" id="holding" class="tabpanel" aria-labelledby="holding-tab" hidden>
+        <p class="panel-title">Holding</p>
+        <div class="choice-grid">
+          <label class="option"><input type="radio" name="holding" value="none" checked><span>None</span></label>
+          <label class="option"><input type="radio" name="holding" value="laptop"><span>Laptop<small>On the lap or desk</small></span></label>
+          <label class="option"><input type="radio" name="holding" value="phone"><span>Phone<small>Held in one hand</small></span></label>
+          <label class="option"><input type="radio" name="holding" value="cup"><span>Cup<small>A mug in your chosen colour</small></span></label>
+          <label class="option"><input type="radio" name="holding" value="sign"><span>Sign<small>Hold up a short message</small></span></label>
+          <label class="option"><input type="radio" name="holding" value="box"><span>Product box<small>One box held in front</small></span></label>
+          <label class="option"><input type="radio" name="holding" value="megaphone"><span>Megaphone</span></label>
+          <label class="option"><input type="radio" name="holding" value="headphones"><span>Headphones<small>On the head</small></span></label>
+        </div>
+        <label class="text-field" id="sign-text-wrap" hidden>Sign text<input type="text" name="holdingText" maxlength="24" placeholder="Your short message"></label>
+        <p class="helper">Props stay attached through cuts; the pipeline blocks actions that cannot keep a safe grip.</p>
+      </div>
+      <div role="tabpanel" id="voice" class="tabpanel" aria-labelledby="voice-tab" hidden>
+        <p class="panel-title">Skit voice</p>
+        <div class="choice-grid" id="voice-choices" role="radiogroup" aria-label="Skit voice"></div>
+        <div class="range-row"><label for="pitch">Preview pitch</label><output id="pitch-value" for="pitch">245 Hz</output><input id="pitch" name="previewPitch" type="range" min="140" max="400" step="1" value="245"></div>
+        <input id="rate" name="rate" type="hidden" value="0">
+        <p class="helper">The voice your rendered skits speak in (ElevenLabs). The preview below is a quick stand-in.</p>
+      </div>
+      <div class="save-row"><span><i class="save-dot"></i><span id="save-label">Saved in this browser</span></span><button type="button" id="copy-reference">Copy .mascot.json reference</button></div>
+      <div class="utility-actions"><button type="button" id="delete-mascot">Delete</button><button type="button" id="duplicate-mascot">Duplicate</button></div>
+      <div class="submit-row"><button class="primary" type="submit">Export mascot JSON</button></div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+<main id="sets" class="page" hidden>
+  <header class="page-header sets-header">
+    <div><h1>Sets</h1><p>Where your skits happen. Preview a ready set and choose its light for the reel.</p></div>
+    <button type="button" class="primary" id="export-set-reference">Start a skit here</button>
+  </header>
+  <section class="sets-workspace">
+    <div class="sets-preview-column">
+      <div class="set-stage"><canvas id="set-preview-canvas" aria-label="Voxel set preview"></canvas></div>
+      <div class="set-stage-footer">
+        <div class="set-stage-copy"><strong id="set-stage-title">Campfire</strong><p id="set-stage-description">Logs, marshmallows, a forest at night.</p></div>
+        <div class="light-options" id="light-options" aria-label="Set lighting"></div>
+      </div>
+    </div>
+    <aside class="reference-panel" aria-label="Set reference controls">
+      <h2 class="panel-heading">Your places <small>12 shortcuts</small></h2>
+      <div class="place-grid" id="place-shortcuts"></div>
+      <p class="helper-note" id="place-note">Choose a place to preview and export its own voxel scene. Ready sets remain available below.</p>
+      <div class="section-rule"></div>
+      <h2 class="panel-heading">Ready sets <small>7 sets · 15 lights</small></h2>
+      <div class="set-list" id="set-list"></div>
+      <div class="reference-actions"><button type="button" id="copy-set-reference">Copy set reference</button></div>
+      <p id="set-status" class="helper-note" role="status" aria-live="polite"></p>
+    </aside>
+  </section>
+</main>
+<main id="library" class="page" hidden>
+  <header class="page-header">
+    <h1>Library</h1>
+    <p>Everything the director can use. Click one to see it on your own cast.</p>
+  </header>
+  <nav class="library-tabs" role="tablist" aria-label="Library">
+    <button type="button" role="tab" aria-selected="true" data-library-tab="moves">Moves</button>
+    <button type="button" role="tab" aria-selected="false" data-library-tab="shots">Shots</button>
+    <button type="button" role="tab" aria-selected="false" data-library-tab="props">Props</button>
+    <button type="button" role="tab" aria-selected="false" data-library-tab="formats">Formats</button>
+  </nav>
+  <p class="library-intro" id="library-intro">Gestures and faces your cast acts out. Write [shrug] after a line, or let the director choose.</p>
+  <section class="library-workspace">
+    <aside class="reference-panel" aria-label="Library reference controls">
+      <h2 class="panel-heading"><span id="library-heading">Moves</span><small id="library-count">19 moves</small></h2>
+      <div class="library-items" id="library-items" role="radiogroup" aria-label="Library choices"></div>
+      <div class="mood-block" id="move-actor-block">
+        <h3 class="panel-heading">ACTING ON <small>Character</small></h3>
+        <div class="pill-row" id="move-actor-options" role="radiogroup" aria-label="Move character"></div>
+      </div>
+      <div class="mood-block" id="mood-block">
+        <h3 class="panel-heading">FACES <small>Moods</small></h3>
+        <div class="pill-row" id="mood-options" role="radiogroup" aria-label="Face mood"></div>
+      </div>
+      <div id="format-copy" hidden></div>
+      <div class="reference-actions">
+        <button type="button" id="copy-library-reference">Copy reference</button>
+        <button type="button" class="primary" id="export-library-reference">Export reference</button>
+      </div>
+      <p id="library-status" class="helper-note" role="status" aria-live="polite"></p>
+    </aside>
+    <div class="library-stage">
+      <canvas id="library-preview-canvas" aria-label="Library animation preview"></canvas>
+      <span class="empty-caption" id="library-stage-kicker">Moves · Neutral</span>
+      <div class="stage-meta"><strong id="library-stage-title">Shrug</strong><p id="library-stage-description">A quick lifted shoulder and open hand gesture.</p></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import * as THREE from 'three';
+  import { mascot, createWorld } from './world.js';
+
+  const STORAGE_KEY = 'voxel-mascot-studio-v1';
+  const ELEVENLABS_VOICES = [
+    { name: 'Jessica', id: 'cgSgspJ2msm6clMCkdW9', detail: 'American · Cute, Playful' },
+    { name: 'Laura', id: 'FGY2WhTYpPnrIDTdsKH5', detail: 'American · Sassy' },
+    { name: 'Sarah', id: 'EXAVITQu4vr4xnSDxMaL', detail: 'American · Professional' },
+    { name: 'Matilda', id: 'XrExE9yKIg1WjnnlVkGX', detail: 'American · Upbeat' },
+    { name: 'Bella', id: 'hpp4J3VqNfWAUOO0d1Us', detail: 'American · Professional' },
+    { name: 'Alice', id: 'Xb7hH8MSUJpSbSDYk0k2', detail: 'British · Professional' },
+    { name: 'Lily', id: 'pFZP5JQG7iQjIQuC4Bku', detail: 'British · Confident' },
+    { name: 'River', id: 'SAz9YHcvj6GT2YYXdXww', detail: 'American · Calm' },
+    { name: 'Charlie', id: 'IKne3meq5aSn9XLyUdCD', detail: 'Australian · Hyped' },
+    { name: 'Liam', id: 'TX3LPaxmHKxFdv7VOQHJ', detail: 'American · Confident' },
+    { name: 'Will', id: 'bIHbv24MWmeRgasZH58o', detail: 'American · Chill' },
+    { name: 'Harry', id: 'SOYHLrjzK2X1ezoPC6cr', detail: 'American · Rough' },
+    { name: 'Callum', id: 'N2lVS1w4EtoT3dr4eOWO', detail: 'American · Gravelly, Characterful' },
+    { name: 'Chris', id: 'iP95p4xoKVk53GoZ742B', detail: 'American · Casual' },
+    { name: 'Roger', id: 'CwhRBWXzGAHq8TQ4Fs17', detail: 'American · Classy' },
+    { name: 'Eric', id: 'cjVigY5qzO86Huf0OWal', detail: 'American · Classy' },
+    { name: 'Brian', id: 'nPczCjzI2devNBz1zQrb', detail: 'American · Classy, Deep' },
+    { name: 'Adam', id: 'pNInz6obpgDQGcFmaJgB', detail: 'American · Dominant, Firm' },
+    { name: 'George', id: 'JBFqnCBsd6RMkjVDRZzb', detail: 'British · Warm, Mature' },
+    { name: 'Daniel', id: 'onwK4e9ZLuTAKqWW03F9', detail: 'British · Formal' },
+    { name: 'Bill', id: 'pqHfZKP75CvOlQylNhV4', detail: 'American · Crisp' },
+  ];
+  const DEFAULT_VOICE = ELEVENLABS_VOICES.find(voice => voice.name === 'George');
+  const defaultCharacter = {
+    rig: 'mascot', displayName: 'Claude', description: 'Eager, a little dramatic',
+    color: '#de5f2c', shape: 'cube', size: 1, legs: 4, eyeStyle: 'tall',
+    logoMark: '', antenna: 'none', holding: 'none',
+    voiceId: DEFAULT_VOICE.id, voiceName: DEFAULT_VOICE.name, previewPitch: 245, rate: 0
+  };
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  function loadRoster() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (Array.isArray(stored) && stored.length && stored.every(item => item && item.id && item.character)) {
+        const starter = stored.length === 1 ? stored[0].character : null;
+        const oldStarterMark = starter?.displayName === 'Claude' && starter.logoMark === 'TI'
+          && String(starter.color).toLowerCase() === '#de5f2c' && starter.shape === 'cube'
+          && Math.abs(Number(starter.size ?? 1) - 1) <= 0.02 && Number(starter.legs) === 4
+          && starter.eyeStyle === 'tall' && starter.holding === 'none'
+          && starter.description === 'Eager, a little dramatic';
+        if (oldStarterMark) {
+          starter.logoMark = '';
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+        }
+        return stored;
+      }
+    } catch {}
+    return [{ id: newId(), character: clone(defaultCharacter) }];
+  }
+  let roster = loadRoster();
+  let currentId = roster[0].id;
+  const form = document.querySelector('#mascot-form');
+  const canvas = document.querySelector('#preview');
+  const still = document.querySelector('#still');
+  const stageName = document.querySelector('#preview-name');
+  const stageSubtitle = document.querySelector('#preview-subtitle');
+  const status = document.querySelector('#status');
+  const castItems = document.querySelector('#cast-items');
+  const readySets = [
+    { id: 'campfire', label: 'Campfire', description: 'Logs, marshmallows, a forest at night.', lights: ['night', 'dusk'], defaultLight: 'night', icon: '♨', color: '#21120f' },
+    { id: 'office', label: 'Office', description: 'A desk, a monitor, the city through the window.', lights: ['night', 'day'], defaultLight: 'night', icon: '▤', color: '#202a43' },
+    { id: 'cafe', label: 'Café', description: 'A counter, an espresso machine, a menu board.', lights: ['day', 'golden-hour', 'night'], defaultLight: 'golden-hour', icon: '☕', color: '#443331' },
+    { id: 'podcast', label: 'Podcast', description: 'Two mics, a neon sign, foam on the walls.', lights: ['night', 'day'], defaultLight: 'night', icon: '◉', color: '#211a2c' },
+    { id: 'desk', label: 'Desk', description: 'Your desk at night, the AIs standing on it.', lights: ['night', 'day'], defaultLight: 'night', icon: '▱', color: '#22263c' },
+    { id: 'gym', label: 'Gym', description: 'A dumbbell rack, bench rack, punching bag, treadmill, and cable machine.', lights: ['night', 'day'], defaultLight: 'night', icon: '▥', color: '#1b2231' },
+    { id: 'shop', label: 'Shop', description: 'A merch store: a rail of tees, shelves, a mannequin, a price board.', lights: ['day', 'night'], defaultLight: 'day', icon: '▣', color: '#3c3025' },
+  ];
+  const placeShortcuts = [
+    { id: 'kitchen', label: 'Kitchen', description: 'Cabinets, a counter, stove, and fridge.', lights: ['day', 'night'], defaultLight: 'day', icon: '⌂', color: '#d8c8b5' },
+    { id: 'living-room', label: 'Living room', description: 'A sofa, coffee table, television, and floor lamp.', lights: ['day', 'night'], defaultLight: 'night', icon: '▰', color: '#4c4650' },
+    { id: 'bedroom', label: 'Bedroom', description: 'A bed, bedside tables, and warm lamps.', lights: ['day', 'night'], defaultLight: 'night', icon: '▱', color: '#4a4358' },
+    { id: 'store', label: 'Store', description: 'Product shelves, a checkout counter, and an open sign.', lights: ['day', 'night'], defaultLight: 'day', icon: '▣', color: '#9c754e' },
+    { id: 'restaurant', label: 'Restaurant', description: 'Dining tables, chairs, pendant lights, and a menu.', lights: ['day', 'night'], defaultLight: 'night', icon: '♨', color: '#503c34' },
+    { id: 'office-place', label: 'Office', description: 'A shared workstation, team board, and bookcases.', lights: ['day', 'night'], defaultLight: 'day', icon: '▤', color: '#465365' },
+    { id: 'bank', label: 'Bank', description: 'Teller windows, a service counter, and queue rails.', lights: ['day', 'night'], defaultLight: 'day', icon: '▥', color: '#54545b' },
+    { id: 'wedding-hall', label: 'Wedding hall', description: 'A flower arch, aisle, and rows of chairs.', lights: ['day', 'night'], defaultLight: 'day', icon: '✿', color: '#8c6d7e' },
+    { id: 'garage-startup', label: 'Garage start-up', description: 'A workbench, tools, boxes, and an idea board.', lights: ['day', 'night'], defaultLight: 'day', icon: '⚙', color: '#5b5149' },
+    { id: 'classroom', label: 'Classroom', description: 'A chalkboard, teacher desk, and student desks.', lights: ['day', 'night'], defaultLight: 'day', icon: '▦', color: '#4d614f' },
+    { id: 'clinic', label: 'Clinic', description: 'An exam bed, IV stand, vitals monitor, medicine cabinets, and rolling cart.', lights: ['day', 'night'], defaultLight: 'day', icon: '✚', color: '#52716e' },
+    { id: 'corner-cafe', label: 'Corner café', description: 'A corner window, coffee counter, stools, and menu.', lights: ['day', 'night'], defaultLight: 'day', icon: '☕', color: '#785740' },
+  ];
+  const moveItems = [
+    ['point', 'Point', "Points at whoever they’re talking to"], ['wave', 'Wave', 'A big friendly wave'],
+    ['shrug', 'Shrug', 'Shoulders up, palms out'], ['facepalm', 'Facepalm', 'Hand to face, head down'],
+    ['cross', 'Cross arms', 'Arms folded, not impressed'], ['think', 'Think', 'Hand on chin, eyes up'],
+    ['celebrate', 'Celebrate', 'Both arms up, a little jump'], ['clap', 'Clap', 'Quick applause'],
+    ['slump', 'Slump', 'Deflates in the seat'], ['lean', 'Lean in', 'Leans toward the other person'],
+    ['nod', 'Nod', 'Two quick nods'], ['shake', 'Head shake', 'No, no, no'],
+    ['eyeroll', 'Eye roll', 'Eyes up, head tilts'], ['look', 'The look', 'Turns to the camera, deadpan'],
+    ['gasp', 'Gasp', 'Leans back, hands up, mouth open'], ['type', 'Type', 'Types furiously'],
+    ['sip', 'Sip', 'A slow sip'], ['hop', 'Hop', 'A little jump'], ['spin', 'Spin', 'A full turn on the spot (blocks love this)'],
+  ].map(([id, label, description]) => ({ id, label, description, tag: `[ ${id} ]` }));
+  const shotItems = [
+    ['cu', 'Cu', 'Close-up on the speaker', 'human', 'static'], ['push', 'Push', 'A slow push in', 'human', 'push'],
+    ['crash', 'Crash', 'A crash zoom onto the punchline', 'human', 'crash'], ['whip', 'Whip', 'A whip pan into the speaker', 'human', 'whip'],
+    ['high', 'High', 'From above, a little small', 'human', 'high'], ['low', 'Low', 'From below, a little heroic', 'human', 'low'],
+    ['dutch', 'Dutch', "Tilted, something’s off", 'human', 'dutch'], ['insert', 'Insert', 'The product on a screen', 'phone', 'static'],
+    ['ots', 'Ots', "Over the listener’s shoulder", 'human', 'ots'], ['two', 'Two', 'Both of them, from behind one', 'two', 'static'],
+    ['track', 'Track', 'The camera glides across the scene', 'wide', 'track'], ['top', 'Top', 'Straight down from above', 'wide', 'top'],
+    ['wide', 'Wide', 'The whole set', 'wide', 'static'], ['react', 'React', "The listener’s face while the line plays", 'mascot', 'static'],
+  ].map(([id, label, description, shot, camera]) => ({ id, label, description, shot, camera, tag: `@ ${id}` }));
+  const propItems = [
+    ['laptop', 'Laptop', 'On the lap or desk; its screen shows your product'], ['phone', 'Phone', 'In hand; its screen shows your product'],
+    ['cup', 'Coffee', 'A mug in your brand colour'], ['sign', 'Sign', 'Held up high, with your words on it'],
+    ['box', 'Product box', 'Your product, boxed, in both hands'], ['megaphone', 'Megaphone', 'For announcements'],
+    ['headphones', 'Headphones', 'On the head (podcast look)'],
+  ].map(([id, label, description]) => ({ id, label, description, tag: `prop= ${id}` }));
+  const formatItems = [
+    { id: 'misunderstanding', label: 'The misunderstanding', description: 'Someone hears the wrong thing. Your product clears it up.', sample: 'you: We need more leads.\nclaude: I ordered more lead.  [think]\nyou: …Pencils?\nclaude: Forty thousand pencils.\nyou: Customers, Claude. Customers.  [facepalm]\nclaude: Ah. That’s what the app is for.  @insert\nend: Your product | Leads, not lead' },
+    { id: 'rule-three', label: 'Rule of three', description: 'Two normal things, then the twist.', sample: 'you: What do we need for launch?\nclaude: A website.  [nod]\nclaude: A logo.\nclaude: And someone to post every day.  [look]\nyou: …That’s you, isn’t it.\nend: Your product | Launch kit' },
+    { id: 'pov', label: 'POV:', description: 'Open on a relatable moment your customer lives.', set: 'office', light: 'night', sample: 'you: POV: it’s 2am and the invoice is still not sent.  [slump]\nclaude: Send it.\nyou: I can’t find it.  [shrug]\nclaude: One tap.  @insert\nyou: …Oh.  [gasp]\nend: Your product | One tap' },
+    { id: 'customer-asks', label: 'Customer asks', description: 'A real question from a customer, answered with a punchline.', set: 'cafe', light: 'golden-hour', sample: 'customer: Do you deliver on Sundays?\nyou: We deliver every day.  [nod]\ncustomer: Even Christmas?\nyou: …We’ll talk about Christmas.  [look]\nend: Your shop | Delivery every day' },
+    { id: 'before-after', label: 'Before and after', description: 'Life without your product, then with it.', sample: 'you: Before: twelve tabs, three spreadsheets, one tear.  [slump]\nclaude: After?\nyou: One app.  [celebrate]\nclaude: And the tear?\nyou: Happy tear.  [happy]\nend: Your product | Before and after' },
+    { id: 'interview', label: 'The interview', description: 'A mock podcast where your product is the guest.', set: 'podcast', light: 'night', sample: 'claude: Welcome to the show.\nyou: Thanks for having me.\nclaude: So. Why does everyone love your product?  @two\nyou: Honestly? It does one thing really well.  [shrug]\nclaude: Which is?\nyou: …Making me look good on podcasts.  [smug]\nend: Your product | As heard on the pod' },
+    { id: 'flex', label: 'The flex', description: 'Quietly showing off a number or a result.', sample: 'screen: Your product | 1,000 orders | This week ✓\nclaude: How was your week?\nyou: Oh, you know. Fine.  [shrug]\nclaude: Just fine?\nyou: A thousand orders fine.  @insert [smug]\nend: Your product | Your best week yet' },
+    { id: 'expectation-reality', label: 'Expectation vs reality', description: 'What people expect, then what really happens.', sample: 'claude: Expectation: setting it up takes a week.  [think]\nyou: Reality?\nclaude: Four minutes.  [celebrate]\nyou: What do I do with the rest of the week?\nclaude: Post skits.  [point]\nend: Your product | Ready in minutes' },
+  ];
+  const moods = ['Neutral', 'Happy', 'Angry', 'Sad', 'Shocked', 'Smug'];
+  let selectedSet = 'campfire';
+  let selectedLight = 'night';
+  let selectedPlace = '';
+  let libraryTab = 'moves';
+  let librarySelections = { moves: 'shrug', shots: 'crash', props: 'laptop', formats: 'misunderstanding' };
+  let selectedMoveActor = 'mascot';
+  let selectedMood = 'Neutral';
+  let setPreviewDraw = null;
+  let libraryPreviewDraw = null;
+  let libraryPreviewEpoch = 0;
+  let libraryPreviewSet = 'desk';
+  let libraryPreviewLight = 'night';
+  const scene = new THREE.Scene();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setClearColor(0xe5e5e7);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
+  camera.position.set(1.0, 1.15, 2.7);
+  camera.lookAt(0, 0.52, 0);
+  let previewYaw = 0;
+  let previewIdleYaw = 0;
+  scene.add(new THREE.HemisphereLight(0xf0dafa, 0x897693, 2.1));
+  const key = new THREE.DirectionalLight(0xffd2a3, 2);
+  key.position.set(-3, 4, 3);
+  scene.add(key);
+  const root = new THREE.Group();
+  scene.add(root);
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.83, 0.12, 48),
+    new THREE.MeshLambertMaterial({ color: 0x333238 }));
+  pedestal.position.y = -0.07;
+  scene.add(pedestal);
+
+  function selected(name) {
+    return form.querySelector('input[name="' + name + '"]:checked');
+  }
+  function renderVoiceChoices() {
+    const container = document.querySelector('#voice-choices');
+    container.replaceChildren();
+    for (const voice of ELEVENLABS_VOICES) {
+      const label = document.createElement('label');
+      label.className = 'voice-card';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'voice';
+      radio.value = voice.id;
+      radio.dataset.voiceName = voice.name;
+      radio.checked = voice.id === DEFAULT_VOICE.id;
+      const copy = document.createElement('span');
+      copy.append(document.createTextNode(voice.name));
+      const detail = document.createElement('small');
+      detail.textContent = voice.detail;
+      copy.append(detail);
+      label.append(radio, copy);
+      container.append(label);
+    }
+  }
+  function read() {
+    const colour = selected('color');
+    const antenna = selected('antenna')?.value || 'none';
+    const voice = ELEVENLABS_VOICES.find(item => item.id === selected('voice')?.value) || DEFAULT_VOICE;
+    return {
+      rig: 'mascot',
+      displayName: form.elements.displayName.value.trim() || 'Untitled',
+      description: form.elements.description.value.trim(),
+      visualNotes: form.elements.descriptionPrompt.value.trim(),
+      color: colour?.value === 'custom' ? form.elements.customColor.value : (colour?.value || '#de5f2c'),
+      shape: selected('shape')?.value || 'cube',
+      size: Number(form.elements.size.value),
+      legs: Number(selected('legs')?.value || 4),
+      eyeStyle: selected('eyeStyle')?.value || 'tall',
+      logoMark: form.elements.logoMark.value.trim(),
+      antenna,
+      accessory: antenna === 'bulb' ? 'bulb' : 'none',
+      holding: selected('holding')?.value || 'none',
+      holdingText: form.elements.holdingText.value.trim(),
+      voiceId: voice.id,
+      voiceName: voice.name,
+      previewPitch: Number(form.elements.previewPitch.value),
+      rate: Number(form.elements.rate.value)
+    };
+  }
+  function activeItem() {
+    return roster.find(item => item.id === currentId);
+  }
+  function saveRoster() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(roster)); } catch {}
+  }
+  function setRadio(name, value) {
+    const controls = Array.from(form.querySelectorAll('input[name="' + name + '"]'));
+    const match = controls.find(control => control.value === String(value));
+    if (match) match.checked = true;
+  }
+  function applyCharacter(spec) {
+    previewYaw = 0;
+    previewIdleYaw = 0;
+    root.rotation.set(0, 0, 0);
+    form.elements.displayName.value = spec.displayName || 'Untitled';
+    form.elements.description.value = spec.description || '';
+    form.elements.descriptionPrompt.value = spec.visualNotes || '';
+    form.elements.customColor.value = spec.color || '#de5f2c';
+    const palette = Array.from(form.querySelectorAll('input[name="color"]'));
+    const paletteMatch = palette.find(input => input.value.toLowerCase() === String(spec.color || '').toLowerCase());
+    setRadio('color', paletteMatch ? paletteMatch.value : 'custom');
+    setRadio('shape', spec.shape || 'cube');
+    form.elements.size.value = spec.size ?? 1;
+    setRadio('legs', spec.legs ?? 4);
+    setRadio('eyeStyle', spec.eyeStyle || 'tall');
+    form.elements.logoMark.value = spec.logoMark || '';
+    setRadio('antenna', spec.antenna || (spec.accessory === 'bulb' ? 'bulb' : 'none'));
+    setRadio('holding', spec.holding || 'none');
+    form.elements.holdingText.value = spec.holdingText || '';
+    const legacyVoice = String(spec.voiceName || spec.voice || '').toLowerCase();
+    const savedVoice = ELEVENLABS_VOICES.find(voice => voice.id === spec.voiceId
+      || voice.name.toLowerCase() === legacyVoice) || DEFAULT_VOICE;
+    setRadio('voice', savedVoice.id);
+    form.elements.previewPitch.value = spec.previewPitch ?? 245;
+    form.elements.rate.value = spec.rate ?? 0;
+    document.querySelector('#size-value').textContent = Number(form.elements.size.value).toFixed(2);
+    document.querySelector('#sign-text-wrap').hidden = selected('holding')?.value !== 'sign';
+    updatePitchLabel();
+    updateStageText();
+    resetTab();
+    refresh();
+    drawRoster();
+  }
+  function updateStageText() {
+    const spec = read();
+    stageName.textContent = spec.displayName;
+    const slug = spec.displayName.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'mascot';
+    stageSubtitle.textContent = 'Mascot · @' + slug;
+  }
+  function drawRoster() {
+    castItems.replaceChildren();
+    for (const item of roster) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'cast-card';
+      card.setAttribute('aria-current', item.id === currentId ? 'true' : 'false');
+      const name = document.createElement('strong');
+      name.textContent = item.character.displayName || 'Untitled';
+      const role = document.createElement('small');
+      role.textContent = 'Mascot · @' + (item.character.displayName || 'mascot').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      card.append(name, role);
+      card.addEventListener('click', () => {
+        persistCurrent(false);
+        currentId = item.id;
+        applyCharacter(item.character);
+      });
+      castItems.append(card);
+    }
+    document.querySelector('#delete-mascot').disabled = roster.length < 2;
+  }
+  function persistCurrent(refreshPreview = true) {
+    const item = activeItem();
+    if (!item) return;
+    item.character = read();
+    saveRoster();
+    drawRoster();
+    updateStageText();
+    if (refreshPreview) refresh();
+    document.querySelector('#save-label').textContent = 'Saved in this browser';
+  }
+  function updatePitchLabel() {
+    document.querySelector('#pitch-value').textContent = Math.round(Number(form.elements.previewPitch.value)) + ' Hz';
+  }
+  function refresh() {
+    const materials = new Set();
+    const textures = new Set();
+    root.traverse(object => {
+      if (!object.isMesh) return;
+      object.geometry.dispose();
+      for (const material of [object.material].flat()) {
+        if (material.map) textures.add(material.map);
+        materials.add(material);
+      }
+    });
+    textures.forEach(texture => texture.dispose());
+    materials.forEach(material => material.dispose());
+    root.clear();
+    mascot(root, read());
+  }
+  function resetTab() {
+    form.querySelectorAll('[role=tab]').forEach((button, index) => {
+      const isSelected = index === 1;
+      button.setAttribute('aria-selected', String(isSelected));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !isSelected;
+    });
+  }
+  function addMascot(spec) {
+    const item = { id: newId(), character: clone(spec) };
+    roster.push(item);
+    currentId = item.id;
+    saveRoster();
+    applyCharacter(item.character);
+  }
+
+  const pageById = id => document.getElementById(id);
+  const activeSet = () => readySets.find(item => item.id === selectedSet)
+    || placeShortcuts.find(item => item.id === selectedSet) || readySets[0];
+  const activeLibraryItem = () => {
+    const collection = { moves: moveItems, shots: shotItems, props: propItems, formats: formatItems }[libraryTab];
+    return collection.find(item => item.id === librarySelections[libraryTab]) || collection[0];
+  };
+  const escapeMarkup = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  function currentLibraryCollection() {
+    return { moves: moveItems, shots: shotItems, props: propItems, formats: formatItems }[libraryTab];
+  }
+  function renderPlaces() {
+    const grid = pageById('place-shortcuts');
+    grid.replaceChildren();
+    for (const place of placeShortcuts) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = place.label;
+      button.setAttribute('aria-pressed', String(selectedPlace === place.id));
+      button.title = `Preview the ${place.label.toLowerCase()} voxel scene`;
+      button.addEventListener('click', () => {
+        selectedPlace = place.id;
+        selectedSet = place.id;
+        selectedLight = place.defaultLight;
+        renderPlaces();
+        renderSetControls();
+        const note = pageById('place-note');
+        note.textContent = `${place.label} now uses its own voxel scene. Export its set reference and attach it to the reel script.`;
+        if (setPreviewDraw) rebuildSetPreview();
+      });
+      grid.append(button);
+    }
+  }
+  function renderSetControls() {
+    const list = pageById('set-list');
+    list.replaceChildren();
+    for (const set of readySets) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'set-card';
+      button.setAttribute('aria-pressed', String(set.id === selectedSet));
+      const thumb = document.createElement('span');
+      thumb.className = 'set-thumb';
+      thumb.style.setProperty('--thumb', set.color);
+      thumb.textContent = set.icon;
+      const content = document.createElement('span');
+      const name = document.createElement('strong');
+      name.textContent = set.label;
+      const description = document.createElement('small');
+      description.textContent = set.description;
+      content.append(name, description);
+      const light = document.createElement('span');
+      light.className = 'set-light';
+      light.textContent = set.lights.map(value => value === 'golden-hour' ? 'Golden hour' : value[0].toUpperCase() + value.slice(1)).join(' · ');
+      button.append(thumb, content, light);
+      button.addEventListener('click', () => {
+        selectedSet = set.id;
+        selectedLight = set.defaultLight;
+        selectedPlace = '';
+        pageById('place-note').textContent = 'Choose a place to preview and export its own voxel scene. Ready sets remain available below.';
+        renderPlaces();
+        renderSetControls();
+        rebuildSetPreview();
+      });
+      list.append(button);
+    }
+    const set = activeSet();
+    const lights = pageById('light-options');
+    lights.replaceChildren();
+    for (const light of set.lights) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = light === 'golden-hour' ? 'Golden hour' : light[0].toUpperCase() + light.slice(1);
+      button.setAttribute('aria-pressed', String(light === selectedLight));
+      button.addEventListener('click', () => {
+        selectedLight = light;
+        renderSetControls();
+        updateSetStage();
+      });
+      lights.append(button);
+    }
+    pageById('set-stage-title').textContent = set.label;
+    pageById('set-stage-description').textContent = set.description;
+  }
+  function makePreviewEpisode(setName, character, holdingOverride, previewAspect) {
+    const set = readySets.find(item => item.id === setName)
+      || placeShortcuts.find(item => item.id === setName) || readySets[0];
+    const mascotSpec = { ...clone(character || defaultCharacter), rig: 'mascot' };
+    if (holdingOverride) mascotSpec.holding = holdingOverride;
+    const beats = set.lights.map(light => ({
+      set: set.id, light, shot: 'two', speaker: 'host', text: '', start: 0, end: 40,
+      hold: 0, speech: 0, energy: [0], actionAt: 0.24, actionDuration: 1.3,
+    }));
+    return {
+      title: `${set.label} preview`, set: set.id, seed: 217, skyline: 'reference', previewAspect,
+      cast: {
+        host: { rig: 'human', displayName: 'You', skin: '#f2c4a8', hair: '#2b1b18', color: '#4d43bf', pants: '#362920', shoes: '#eee5dc' },
+        mascot: mascotSpec,
+      },
+      beats,
+    };
+  }
+  function rebuildSetPreview() {
+    if (!pageById('set-preview-canvas')) return;
+    setPreviewDraw?.dispose?.();
+    const canvas = pageById('set-preview-canvas');
+    const episode = makePreviewEpisode(selectedSet, read(), undefined, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+    setPreviewDraw = createWorld(canvas, episode);
+    renderSetControls();
+    updateSetStage();
+  }
+  function updateSetStage() {
+    const set = activeSet();
+    pageById('set-stage-title').textContent = set.label;
+    pageById('set-stage-description').textContent = set.description;
+  }
+  function libraryBeat(timeSeconds = 0) {
+    const item = activeLibraryItem();
+    const beat = {
+      set: libraryPreviewSet, light: libraryPreviewLight,
+      shot: 'two', camera: 'static',
+      speaker: 'host', actor: libraryTab === 'moves' && selectedMoveActor === 'human' ? 'host' : 'mascot',
+      start: 0, end: 40, speech: 0, energy: [0],
+      // Keep the move on screen for most of the preview loop so it reads as
+      // an animation reference even when the page is first opened or captured.
+      // Keep both cast members in frame, as in Voxel Video Generation's Library preview;
+      // the selected action can target either the human or editable mascot.
+      actionAt: 0.05, actionDuration: 1.8, mood: selectedMood.toLowerCase(),
+    };
+    if (libraryTab === 'moves') beat.action = item.id;
+    if (libraryTab === 'shots') {
+      beat.shot = item.shot;
+      beat.camera = item.camera;
+      if (item.id === 'insert') beat.phone = { title: 'Your product', items: ['One clear detail'] };
+    }
+    if (libraryTab === 'props') beat.action = item.id === 'cup' ? 'sip' : undefined;
+    if (libraryTab === 'formats') {
+      beat.shot = 'two';
+      const format = item;
+      if (format.set) {
+        beat.set = format.set;
+        beat.light = format.light || readySets.find(entry => entry.id === format.set)?.defaultLight;
+      }
+    }
+    if (libraryTab !== 'shots' || ['two', 'wide'].includes(item.id)) {
+      beat.previewFraming = 'library-pair';
+    }
+    beat._time = timeSeconds;
+    return beat;
+  }
+  function rebuildLibraryPreview() {
+    const item = activeLibraryItem();
+    if (libraryTab === 'formats' && item.set) {
+      libraryPreviewSet = item.set;
+      libraryPreviewLight = item.light || readySets.find(entry => entry.id === item.set)?.defaultLight || 'night';
+    } else {
+      libraryPreviewSet = 'desk';
+      libraryPreviewLight = 'night';
+    }
+    libraryPreviewDraw?.dispose?.();
+    const holding = libraryTab === 'props' ? item.id : undefined;
+    const canvas = pageById('library-preview-canvas');
+    const episode = makePreviewEpisode(libraryPreviewSet, read(), holding, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+    libraryPreviewDraw = createWorld(canvas, episode);
+    libraryPreviewEpoch = performance.now();
+    updateLibraryStage();
+  }
+  function selectedLibraryCamera(item) {
+    return libraryTab === 'shots' ? item.id : libraryTab === 'moves' ? item.id : libraryTab === 'props' ? item.label : '9:16 format';
+  }
+  function updateLibraryStage() {
+    const item = activeLibraryItem();
+    const detail = libraryTab === 'moves'
+      ? `${selectedMood} · ${selectedMoveActor === 'human' ? 'Person' : 'Claude'}`
+      : selectedLibraryCamera(item);
+    pageById('library-stage-kicker').textContent = `${libraryTab[0].toUpperCase() + libraryTab.slice(1)} · ${detail}`;
+    pageById('library-stage-title').textContent = item.label;
+    pageById('library-stage-description').textContent = item.description;
+  }
+  function renderMoveActorOptions() {
+    const options = pageById('move-actor-options');
+    options.replaceChildren();
+    for (const [id, label] of [['mascot', 'Claude'], ['human', 'Person']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'radio');
+      button.textContent = label;
+      button.setAttribute('aria-checked', String(id === selectedMoveActor));
+      button.addEventListener('click', () => {
+        selectedMoveActor = id;
+        libraryPreviewEpoch = performance.now();
+        renderMoveActorOptions();
+        updateLibraryStage();
+      });
+      options.append(button);
+    }
+  }
+  function renderMoodOptions() {
+    const moodOptions = pageById('mood-options');
+    moodOptions.replaceChildren();
+    for (const mood of moods) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'radio');
+      button.textContent = mood;
+      button.setAttribute('aria-checked', String(mood === selectedMood));
+      button.addEventListener('click', () => {
+        selectedMood = mood;
+        libraryPreviewEpoch = performance.now();
+        renderMoodOptions();
+        updateLibraryStage();
+      });
+      moodOptions.append(button);
+    }
+  }
+  function renderLibraryTab(nextTab = libraryTab) {
+    libraryTab = nextTab;
+    if (libraryTab !== 'formats') {
+      libraryPreviewSet = 'desk';
+      libraryPreviewLight = 'night';
+    }
+    document.querySelectorAll('[data-library-tab]').forEach(button => {
+      button.setAttribute('aria-selected', String(button.dataset.libraryTab === libraryTab));
+    });
+    const collection = currentLibraryCollection();
+    const counts = { moves: '19 moves', shots: '14 shots', props: '7 props', formats: '8 formats' };
+    const sectionLabels = { moves: 'Gestures', shots: 'Shots', props: 'Props', formats: 'Formats' };
+    const intros = {
+      moves: 'Gestures and faces your cast acts out. Write [shrug] after a line, or let the director choose.',
+      shots: 'How each line is filmed. Write @crash after a line, or let the director choose.',
+      props: 'What a character holds. Set it on the character, or prop=laptop in the cast line.',
+      formats: 'Joke shapes: the beats of a bit. The director fills in the set, shots and acting each time.',
+    };
+    pageById('library-heading').textContent = sectionLabels[libraryTab];
+    pageById('library-intro').textContent = intros[libraryTab];
+    pageById('library-count').textContent = counts[libraryTab];
+    pageById('mood-block').hidden = libraryTab !== 'moves';
+    pageById('move-actor-block').hidden = libraryTab !== 'moves';
+    const items = pageById('library-items');
+    items.replaceChildren();
+    for (const item of collection) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'library-item';
+      button.setAttribute('role', 'radio');
+      button.setAttribute('aria-checked', String(item.id === librarySelections[libraryTab]));
+      const icon = document.createElement('span');
+      icon.className = 'item-icon';
+      icon.textContent = item.tag || '';
+      icon.hidden = !item.tag;
+      const words = document.createElement('span');
+      const title = document.createElement('strong');
+      title.textContent = item.label;
+      const description = document.createElement('small');
+      description.textContent = item.description;
+      words.append(title, description);
+      button.append(icon, words);
+      button.addEventListener('click', () => {
+        librarySelections[libraryTab] = item.id;
+        libraryPreviewEpoch = performance.now();
+        if (libraryTab === 'formats' && item.set) {
+          libraryPreviewSet = item.set;
+          libraryPreviewLight = item.light || readySets.find(entry => entry.id === item.set)?.defaultLight || 'night';
+        }
+        renderLibraryTab(libraryTab);
+        updateLibraryStage();
+        if (libraryTab === 'props' || (libraryTab === 'formats' && item.set)) rebuildLibraryPreview();
+      });
+      items.append(button);
+    }
+    const formatCopy = pageById('format-copy');
+    if (libraryTab === 'formats') {
+      const format = activeLibraryItem();
+      formatCopy.hidden = false;
+      formatCopy.innerHTML = `<div class="sample-copy">${escapeMarkup(format.sample)}</div><p class="format-end">End card: ${escapeMarkup(format.sample.split('\n').at(-1).replace(/^end:\s*/, ''))}</p>`;
+    } else {
+      formatCopy.hidden = true;
+      formatCopy.replaceChildren();
+    }
+    renderMoveActorOptions();
+    renderMoodOptions();
+    updateLibraryStage();
+  }
+  function setReference() {
+    return {
+      format: 'voxel-set-v1',
+      source: 'local Sets preview',
+      set: selectedSet,
+      label: activeSet().label,
+      light: selectedLight,
+      requestedPlace: selectedPlace || undefined,
+    };
+  }
+  function libraryReference() {
+    const item = activeLibraryItem();
+    const reference = { format: 'voxel-library-reference-v1', category: libraryTab, id: item.id, label: item.label };
+    if (libraryTab === 'moves') {
+      reference.action = item.id;
+      reference.mood = selectedMood.toLowerCase();
+      reference.actorRig = selectedMoveActor;
+    }
+    if (libraryTab === 'formats') {
+      reference.sample = item.sample;
+      if (item.set) { reference.set = item.set; reference.light = item.light; }
+    }
+    if (libraryTab === 'shots') { reference.shot = item.id; reference.previewSet = libraryPreviewSet; reference.light = libraryPreviewLight; }
+    if (libraryTab === 'props') reference.prop = item.id;
+    return reference;
+  }
+  function downloadReference(filename, value) {
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + '\n'], { type: 'application/json' }));
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function copyJson(value, statusNode) {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
+      statusNode.textContent = 'Reference copied. Paste it into Codex with the script.';
+    } catch {
+      statusNode.textContent = 'Clipboard unavailable. Export the JSON reference and attach it to Codex with the script.';
+    }
+  }
+  function showPage(id) {
+    const target = ['characters', 'sets', 'library'].includes(id) ? id : 'characters';
+    for (const page of document.querySelectorAll('main.page')) page.hidden = page.id !== target;
+    document.querySelectorAll('[data-page-link]').forEach(link => {
+      const selected = link.dataset.pageLink === target;
+      link.classList.toggle('active', selected);
+      if (selected) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    if (target === 'sets') rebuildSetPreview();
+    if (target === 'library') rebuildLibraryPreview();
+  }
+  const sidebar = document.querySelector('.sidebar');
+  const navToggle = document.querySelector('#nav-toggle');
+  function setStudioNavOpen(open) {
+    sidebar.classList.toggle('nav-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Close studio navigation' : 'Open studio navigation');
+    navToggle.title = open ? 'Close studio navigation' : 'Open studio navigation';
+  }
+  navToggle.addEventListener('click', () => {
+    setStudioNavOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sidebar.classList.contains('nav-open')) {
+      setStudioNavOpen(false);
+      navToggle.focus();
+    }
+  });
+  function animateReferencePreviews(timestamp) {
+    const seconds = timestamp / 1000;
+    if (!pageById('sets').hidden && setPreviewDraw) {
+      setPreviewDraw(seconds, { set: selectedSet, light: selectedLight, shot: 'two', camera: 'static', previewFraming: 'set-preview', speaker: 'host', start: 0, end: 60, speech: 0, energy: [0], cuts: [] });
+    }
+    if (!pageById('library').hidden && libraryPreviewDraw) {
+      const elapsed = (timestamp - libraryPreviewEpoch) / 1000 % 2.05;
+      const beat = libraryBeat(elapsed);
+      libraryPreviewDraw(elapsed, beat);
+    }
+    requestAnimationFrame(animateReferencePreviews);
+  }
+
+  form.querySelectorAll('[role=tab]').forEach(tab => tab.addEventListener('click', () => {
+    form.querySelectorAll('[role=tab]').forEach(button => {
+      const isSelected = tab === button;
+      button.setAttribute('aria-selected', String(isSelected));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !isSelected;
+    });
+  }));
+  form.addEventListener('input', event => {
+    const spec = read();
+    if (event.target.name === 'size') document.querySelector('#size-value').textContent = spec.size.toFixed(2);
+    if (event.target.name === 'previewPitch') updatePitchLabel();
+    updateStageText();
+    if (event.target.name === 'holding') document.querySelector('#sign-text-wrap').hidden = spec.holding !== 'sign';
+    persistCurrent(event.target.closest('#body, #face, #holding') != null);
+  });
+  form.addEventListener('change', event => {
+    if (event.target.matches('select')) persistCurrent(event.target.closest('#body, #face, #holding') != null);
+  });
+  for (const button of document.querySelectorAll('.view-switch button')) button.addEventListener('click', () => {
+    const close = button.id === 'close';
+    document.querySelector('#full').setAttribute('aria-pressed', String(!close));
+    document.querySelector('#close').setAttribute('aria-pressed', String(close));
+    camera.zoom = close ? 1.55 : 1;
+    camera.lookAt(0, close ? 0.63 : 0.52, 0);
+    camera.updateProjectionMatrix();
+  });
+  still.addEventListener('click', () => {
+    const paused = still.getAttribute('aria-pressed') !== 'true';
+    previewYaw = root.rotation.y - previewIdleYaw;
+    still.setAttribute('aria-pressed', String(paused));
+  });
+  canvas.addEventListener('pointerdown', event => {
+    previewYaw = root.rotation.y - previewIdleYaw;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (canvas.hasPointerCapture(event.pointerId)) {
+      previewYaw += event.movementX * 0.012;
+      root.rotation.y = previewYaw + (still.getAttribute('aria-pressed') === 'true' ? 0 : previewIdleYaw);
+    }
+  });
+  document.querySelector('#surprise').addEventListener('click', () => {
+    const randomChoice = values => values[Math.floor(Math.random() * values.length)];
+    const choices = {
+      color: ['#de5f2c', '#f2b134', '#5fb37a', '#3a8fd6', '#7a4fc4', '#e86a9a', '#f4efe6', '#2b2b33'],
+      shape: ['cube', 'tall', 'wide', 'fluffy'],
+      legs: ['0', '2', '4'],
+      eyeStyle: ['tall', 'dots', 'wide', 'happy', 'sleepy', 'terminal'],
+      antenna: ['none', 'bulb']
+    };
+    const color = randomChoice(choices.color);
+    setRadio('color', color);
+    form.elements.customColor.value = color;
+    for (const [name, options] of Object.entries(choices)) if (name !== 'color') setRadio(name, randomChoice(options));
+    persistCurrent(true);
+  });
+  document.querySelector('#new-mascot').addEventListener('click', () => {
+    const spec = clone(defaultCharacter);
+    spec.displayName = 'New mascot';
+    addMascot(spec);
+    form.elements.displayName.focus();
+    form.elements.displayName.select();
+  });
+  document.querySelector('#duplicate-mascot').addEventListener('click', () => {
+    const spec = read();
+    spec.displayName = (spec.displayName || 'Mascot') + ' copy';
+    addMascot(spec);
+    form.elements.displayName.focus();
+    form.elements.displayName.select();
+  });
+  document.querySelector('#delete-mascot').addEventListener('click', () => {
+    if (roster.length < 2 || !confirm('Delete this mascot from this browser?')) return;
+    roster = roster.filter(item => item.id !== currentId);
+    currentId = roster[0].id;
+    saveRoster();
+    applyCharacter(roster[0].character);
+  });
+  document.querySelector('#hear').addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) {
+      status.textContent = 'Browser voice preview is unavailable. The selected voice still exports with the mascot.';
+      return;
+    }
+    speechSynthesis.cancel();
+    const spec = read();
+    const utterance = new SpeechSynthesisUtterance(spec.displayName + ' is ready for the next scene.');
+    utterance.pitch = Math.max(0.6, Math.min(1.5, spec.previewPitch / 245));
+    utterance.rate = 0.95;
+    const selectedVoice = speechSynthesis.getVoices().find(voice => voice.name.toLowerCase() === spec.voiceName.toLowerCase());
+    if (selectedVoice) utterance.voice = selectedVoice;
+    speechSynthesis.speak(utterance);
+    status.textContent = 'Playing a browser voice preview. The rendered reel uses the selected ElevenLabs voice.';
+  });
+  document.querySelector('#copy-reference').addEventListener('click', async () => {
+    const fileName = (read().displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'mascot') + '.mascot.json';
+    try {
+      await navigator.clipboard.writeText(JSON.stringify({ reference: fileName }));
+      status.textContent = 'Copied the cast reference. Export the matching JSON file as well.';
+    } catch {
+      status.textContent = 'Clipboard access is unavailable. Export the mascot JSON and attach that file to Codex.';
+    }
+  });
+  document.querySelectorAll('[data-page-link]').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    const id = link.dataset.pageLink;
+    history.replaceState(null, '', `#${id}`);
+    showPage(id);
+    setStudioNavOpen(false);
+  }));
+  window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+  document.querySelectorAll('[data-library-tab]').forEach(button => button.addEventListener('click', () => {
+    renderLibraryTab(button.dataset.libraryTab);
+    const item = activeLibraryItem();
+    if (libraryTab === 'props' || (libraryTab === 'formats' && item.set)) rebuildLibraryPreview();
+  }));
+  pageById('copy-set-reference').addEventListener('click', () => copyJson(setReference(), pageById('set-status')));
+  pageById('export-set-reference').addEventListener('click', () => {
+    const ref = setReference();
+    downloadReference(`${selectedSet}-${selectedLight}.set.json`, ref);
+    pageById('set-status').textContent = `Exported ${selectedSet}-${selectedLight}.set.json. Attach it to Codex with your script.`;
+  });
+  pageById('copy-library-reference').addEventListener('click', () => copyJson(libraryReference(), pageById('library-status')));
+  pageById('export-library-reference').addEventListener('click', () => {
+    const ref = libraryReference();
+    downloadReference(`${libraryTab}-${ref.id}.library-reference.json`, ref);
+    pageById('library-status').textContent = `Exported a ${libraryTab} reference. Attach it to Codex with your script.`;
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    persistCurrent(false);
+    const character = read();
+    const slug = character.displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const fileName = (slug || 'mascot') + '.mascot.json';
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ format: 'voxel-mascot-v1', character }, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = 'Exported ' + fileName + '. Attach it to Codex when you request the reel.';
+  });
+  new ResizeObserver(() => {
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+  }).observe(canvas);
+
+  renderVoiceChoices();
+  drawRoster();
+  applyCharacter(activeItem()?.character || defaultCharacter);
+  renderPlaces();
+  renderSetControls();
+  renderLibraryTab();
+  showPage(location.hash.slice(1) || 'characters');
+  requestAnimationFrame(animateReferencePreviews);
+  renderer.setAnimationLoop(timestamp => {
+    if (still.getAttribute('aria-pressed') !== 'true') {
+      // Keep the face in view during the idle turntable; users can drag for a
+      // full rotation without the automatic spin carrying the model to its back.
+      previewIdleYaw = 0.10 * Math.sin(timestamp * 0.00035);
+      root.rotation.y = previewYaw + previewIdleYaw;
+    }
+    renderer.render(scene, camera);
+  });
+</script>
+</html>

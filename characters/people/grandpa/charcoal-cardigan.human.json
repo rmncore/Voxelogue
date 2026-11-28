@@ -1,0 +1,30 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandpa",
+    "description": "Grandpa · Charcoal cardigan",
+    "skin": "#5E3A2D",
+    "hair": "#928D85",
+    "hairStyle": "crop",
+    "color": "#C7D0B5",
+    "cuff": "#303137",
+    "pants": "#9A8B6C",
+    "shoes": "#3D3029",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "cardigan",
+        "color": "#45464B",
+        "trim": "#303137"
+      },
+      "apron": null,
+      "pantsStyle": "chinos"
+    },
+    "beardStyle": "trimmed",
+    "beardColor": "#928D85"
+  }
+}

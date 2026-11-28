@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandma",
+    "description": "Grandma · Teal sweater",
+    "skin": "#E8CDBA",
+    "hair": "#B8B9B5",
+    "hairStyle": "curls",
+    "color": "#F0E4D4",
+    "cuff": "#2B615F",
+    "pants": "#715C4B",
+    "shoes": "#66594E",
+    "outfit": {
+      "shirtStyle": "sweater",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "sweater",
+        "color": "#397B78",
+        "trim": "#2B615F"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

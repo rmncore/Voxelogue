@@ -1,0 +1,21 @@
+{
+  "name": "voxelogue",
+  "version": "1.0.0",
+  "description": "Generate portrait voxel dialogue skits with 3D characters, sets, camera cuts, speech and captions",
+  "scripts": {},
+  "keywords": [
+    "voxel",
+    "video",
+    "three.js",
+    "animation",
+    "text-to-video"
+  ],
+  "author": "Raman",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "gsap": "3.13.0",
+    "three": "0.180.0"
+  },
+  "private": true
+}

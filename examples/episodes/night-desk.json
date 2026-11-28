@@ -1,0 +1,84 @@
+{
+  "title": "While you were away",
+  "set": "desk",
+  "seed": 137,
+  "cast": {
+    "human": {
+      "rig": "human",
+      "voice": "Microsoft David Desktop",
+      "rate": 0
+    },
+    "assistant": {
+      "rig": "mascot",
+      "voice": "Microsoft Zira Desktop",
+      "rate": 1
+    }
+  },
+  "beats": [
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "Can you handle three days without me?",
+      "push": 0.1
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "Define without you.",
+      "hold": 0.36,
+      "push": 0.1
+    },
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "No laptop. No messages. I need an actual break.",
+      "action": "nod"
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "Good. Three nights straight. You needed this."
+    },
+    {
+      "shot": "two",
+      "speaker": "human",
+      "text": "But the site is half broken. And we haven't planned the launch.",
+      "action": "raise"
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "Fixed the site. Wrote the emails. Scheduled the launch.",
+      "push": 0.18
+    },
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "When did you do all that?",
+      "action": "tilt",
+      "cuts": [
+        {
+          "at": 1.25,
+          "shot": "phone"
+        }
+      ],
+      "phone": {
+        "title": "While you were away",
+        "items": [
+          "Fixed the website",
+          "Drafted launch emails",
+          "Scheduled launch day"
+        ]
+      },
+      "hold": 2.35
+    },
+    {
+      "shot": "wide",
+      "speaker": "assistant",
+      "text": "Just now. Go pack.",
+      "hold": 0.85
+    }
+  ],
+  "captionMode": "beat",
+  "skyline": "reference"
+}

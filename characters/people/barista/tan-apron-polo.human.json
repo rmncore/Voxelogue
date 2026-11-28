@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Barista",
+    "description": "Barista · Navy polo with tan apron",
+    "skin": "#D5AA85",
+    "hair": "#2D211B",
+    "hairStyle": "bun",
+    "color": "#354760",
+    "cuff": "#354760",
+    "pants": "#282A30",
+    "shoes": "#252629",
+    "outfit": {
+      "shirtStyle": "polo",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": {
+        "color": "#B38B5F",
+        "trim": "#876844"
+      },
+      "pantsStyle": "slacks"
+    }
+  }
+}

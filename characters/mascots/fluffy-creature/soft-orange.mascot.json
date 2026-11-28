@@ -1,0 +1,16 @@
+{
+  "format": "voxel-mascot-v1",
+  "character": {
+    "rig": "mascot",
+    "displayName": "Fluffy Creature",
+    "description": "Fluffy Creature · Soft Orange",
+    "color": "#EF9A53",
+    "limbs": "#C8753C",
+    "shape": "fluffy",
+    "size": 1.0,
+    "legs": 4,
+    "eyeStyle": "dots",
+    "antenna": "none",
+    "holding": "none"
+  }
+}

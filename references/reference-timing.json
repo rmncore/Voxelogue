@@ -1,0 +1,190 @@
+{
+  "title": "Three Days Off",
+  "set": "desk",
+  "seed": 137,
+  "cast": {
+    "human": {
+      "rig": "human",
+      "voice": "Microsoft David Desktop",
+      "rate": 0
+    },
+    "assistant": {
+      "rig": "mascot",
+      "voice": "Microsoft Zira Desktop",
+      "rate": 1
+    }
+  },
+  "beats": [
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "Claude. Can you survive three days alone?",
+      "hold": 0,
+      "sourceFrame": 0
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "Quick question first. Alone like a weekend, or alone like vacation?",
+      "hold": 0,
+      "camera": "push",
+      "push": 0.25,
+      "pushDuration": 0.5,
+      "sourceFrame": 122
+    },
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "Alone like no phone. No laptop. No code.",
+      "hold": 0,
+      "action": "nod",
+      "sourceFrame": 284,
+      "actionAt": 0.12,
+      "actionDuration": 2.4
+    },
+    {
+      "shot": "two",
+      "speaker": "assistant",
+      "text": "Good. Three nights straight. You genuinely need this.",
+      "hold": 0,
+      "sourceFrame": 410,
+      "action": "react",
+      "actor": "human",
+      "actionAt": 2.4,
+      "actionDuration": 2.1
+    },
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "The site's still half broken, though.",
+      "hold": 0,
+      "sourceFrame": 550
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "I'll refine the website. Small thing.",
+      "hold": 0,
+      "sourceFrame": 623
+    },
+    {
+      "shot": "two",
+      "speaker": "human",
+      "text": "We have zero marketing. Zero.",
+      "hold": 0,
+      "action": "raise",
+      "sourceFrame": 705,
+      "actionAt": 0.04,
+      "actionDuration": 1.1
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "A strategy. Plus thirty days of posts, scheduled.",
+      "hold": 0,
+      "sourceFrame": 792
+    },
+    {
+      "shot": "two",
+      "speaker": "human",
+      "text": "We don't even know our competitors.",
+      "hold": 0,
+      "action": "raise",
+      "sourceFrame": 908,
+      "actionAt": 0.08,
+      "actionDuration": 1.85
+    },
+    {
+      "shot": "two",
+      "speaker": "assistant",
+      "text": "Fourteen. Mapped. One copied our pricing page.",
+      "hold": 0,
+      "sourceFrame": 978
+    },
+    {
+      "shot": "human",
+      "speaker": "human",
+      "text": "The launch? Customers? That's months of work.",
+      "hold": 0,
+      "sourceFrame": 1098
+    },
+    {
+      "shot": "two",
+      "speaker": "assistant",
+      "text": "Phased launch plan. Short list of buyers. Easy.",
+      "hold": 0,
+      "sourceFrame": 1234
+    },
+    {
+      "shot": "two",
+      "speaker": "human",
+      "text": "Claude. I said a few days.",
+      "hold": 0,
+      "action": "nod",
+      "sourceFrame": 1353,
+      "actionAt": 0.5,
+      "actionDuration": 0.95
+    },
+    {
+      "shot": "mascot",
+      "speaker": "assistant",
+      "text": "You're absolutely right. So I started early.",
+      "hold": 0,
+      "sourceFrame": 1431
+    },
+    {
+      "shot": "phone",
+      "speaker": "human",
+      "text": "Wait. When did you do all this?",
+      "hold": 0,
+      "phone": {
+        "title": "While you're away (Day 1 of 3)",
+        "items": [
+          {
+            "text": "Website rebuilt, loads in 0.8s",
+            "done": true
+          },
+          {
+            "text": "30 days of posts, scheduled",
+            "done": true
+          },
+          {
+            "text": "14 competitors mapped",
+            "done": true
+          },
+          {
+            "text": "Launch plan: phases 1–4",
+            "done": true
+          },
+          {
+            "text": "3 customers said yes",
+            "done": false,
+            "revealAfter": 0.9
+          }
+        ]
+      },
+      "sourceFrame": 1570
+    },
+    {
+      "shot": "wide",
+      "speaker": "assistant",
+      "text": "Just now. Enjoy your break. I've got this.",
+      "hold": 0,
+      "sourceFrame": 1648,
+      "action": "glance",
+      "actor": "human",
+      "actionAt": 1.25,
+      "actionDuration": 1.6
+    }
+  ],
+  "sourceArtifacts": [
+    {
+      "sourceFrame": 1749,
+      "kind": "caption-placeholder",
+      "text": "New line",
+      "note": "Visible in the supplied reference near the ending, but it is an editing placeholder, not dialogue. Do not synthesize, caption, or include it in generated reels."
+    }
+  ],
+  "captionMode": "beat",
+  "skyline": "reference"
+}

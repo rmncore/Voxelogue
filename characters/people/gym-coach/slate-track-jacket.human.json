@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Gym coach",
+    "description": "Gym coach · Slate track jacket over black tank",
+    "skin": "#603E30",
+    "hair": "#211B18",
+    "hairStyle": "buzz",
+    "color": "#23252A",
+    "cuff": "#414954",
+    "pants": "#293B52",
+    "shoes": "#282A2D",
+    "outfit": {
+      "shirtStyle": "tank",
+      "sleeveStyle": "sleeveless",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "track-jacket",
+        "color": "#59626E",
+        "trim": "#414954"
+      },
+      "apron": null,
+      "pantsStyle": "joggers"
+    }
+  }
+}

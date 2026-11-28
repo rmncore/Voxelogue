@@ -1,0 +1,15 @@
+{
+  "title": "One last marshmallow",
+  "set": "campfire",
+  "captionMode": "beat",
+  "seed": 217,
+  "cast": {
+    "host": { "rig": "human", "voice": "Microsoft David Desktop" },
+    "claude": { "reference": "ember.mascot.json", "voice": "Microsoft Zira Desktop" }
+  },
+  "beats": [
+    { "shot": "two", "speaker": "host", "text": "Did you save me a marshmallow?" },
+    { "shot": "mascot", "speaker": "claude", "text": "I saved you the stick.", "action": "hop" },
+    { "set": "desk", "shot": "two", "speaker": "host", "text": "I'm updating your job description.", "action": "shake", "hold": 0.6 }
+  ]
+}

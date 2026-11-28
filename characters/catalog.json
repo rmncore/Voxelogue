@@ -1,0 +1,715 @@
+{
+  "format": "voxel-character-catalog-v1",
+  "humans": [
+    {
+      "id": "mom",
+      "role": "Mom",
+      "variants": [
+        {
+          "id": "mom-mustard-cardigan",
+          "role": "Mom",
+          "variant": "Mustard cardigan",
+          "file": "people/mom/mustard-cardigan.human.json",
+          "description": "Mom · Mustard cardigan",
+          "rig": "human"
+        },
+        {
+          "id": "mom-rust-cardigan",
+          "role": "Mom",
+          "variant": "Rust cardigan",
+          "file": "people/mom/rust-cardigan.human.json",
+          "description": "Mom · Rust cardigan",
+          "rig": "human"
+        },
+        {
+          "id": "mom-sage-jacket",
+          "role": "Mom",
+          "variant": "Sage jacket",
+          "file": "people/mom/sage-jacket.human.json",
+          "description": "Mom · Sage jacket",
+          "rig": "human"
+        },
+        {
+          "id": "mom-plum-knit",
+          "role": "Mom",
+          "variant": "Plum knit",
+          "file": "people/mom/plum-knit.human.json",
+          "description": "Mom · Plum knit",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#8B5942",
+        "hair": "#2B211F",
+        "hairStyle": "shoulder-length",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "dad",
+      "role": "Dad",
+      "variants": [
+        {
+          "id": "dad-green-blue-plaid",
+          "role": "Dad",
+          "variant": "Green-blue plaid",
+          "file": "people/dad/green-blue-plaid.human.json",
+          "description": "Dad · Green-blue plaid",
+          "rig": "human"
+        },
+        {
+          "id": "dad-navy-overshirt",
+          "role": "Dad",
+          "variant": "Navy overshirt",
+          "file": "people/dad/navy-overshirt.human.json",
+          "description": "Dad · Navy overshirt",
+          "rig": "human"
+        },
+        {
+          "id": "dad-burgundy-flannel",
+          "role": "Dad",
+          "variant": "Burgundy flannel",
+          "file": "people/dad/burgundy-flannel.human.json",
+          "description": "Dad · Burgundy flannel",
+          "rig": "human"
+        },
+        {
+          "id": "dad-brown-field-jacket",
+          "role": "Dad",
+          "variant": "Brown field jacket",
+          "file": "people/dad/brown-field-jacket.human.json",
+          "description": "Dad · Brown field jacket",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#D4A47E",
+        "hair": "#65594C",
+        "hairStyle": "crop",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "shopkeeper",
+      "role": "Shopkeeper",
+      "variants": [
+        {
+          "id": "shopkeeper-rust-apron",
+          "role": "Shopkeeper",
+          "variant": "Rust apron",
+          "file": "people/shopkeeper/rust-apron.human.json",
+          "description": "Shopkeeper · Rust apron",
+          "rig": "human"
+        },
+        {
+          "id": "shopkeeper-indigo-apron",
+          "role": "Shopkeeper",
+          "variant": "Indigo apron",
+          "file": "people/shopkeeper/indigo-apron.human.json",
+          "description": "Shopkeeper · Indigo apron",
+          "rig": "human"
+        },
+        {
+          "id": "shopkeeper-olive-apron",
+          "role": "Shopkeeper",
+          "variant": "Olive apron",
+          "file": "people/shopkeeper/olive-apron.human.json",
+          "description": "Shopkeeper · Olive apron",
+          "rig": "human"
+        },
+        {
+          "id": "shopkeeper-tan-apron",
+          "role": "Shopkeeper",
+          "variant": "Tan apron",
+          "file": "people/shopkeeper/tan-apron.human.json",
+          "description": "Shopkeeper · Tan apron",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#9D674B",
+        "hair": "#211D1B",
+        "hairStyle": "crop",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "grandma",
+      "role": "Grandma",
+      "variants": [
+        {
+          "id": "grandma-lavender-knit",
+          "role": "Grandma",
+          "variant": "Lavender knit",
+          "file": "people/grandma/lavender-knit.human.json",
+          "description": "Grandma · Lavender knit",
+          "rig": "human"
+        },
+        {
+          "id": "grandma-rose-cardigan",
+          "role": "Grandma",
+          "variant": "Rose cardigan",
+          "file": "people/grandma/rose-cardigan.human.json",
+          "description": "Grandma · Rose cardigan",
+          "rig": "human"
+        },
+        {
+          "id": "grandma-teal-sweater",
+          "role": "Grandma",
+          "variant": "Teal sweater",
+          "file": "people/grandma/teal-sweater.human.json",
+          "description": "Grandma · Teal sweater",
+          "rig": "human"
+        },
+        {
+          "id": "grandma-cream-cardigan",
+          "role": "Grandma",
+          "variant": "Cream cardigan",
+          "file": "people/grandma/cream-cardigan.human.json",
+          "description": "Grandma · Cream cardigan",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#E8CDBA",
+        "hair": "#B8B9B5",
+        "hairStyle": "curls",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "grandpa",
+      "role": "Grandpa",
+      "variants": [
+        {
+          "id": "grandpa-green-flannel",
+          "role": "Grandpa",
+          "variant": "Dark green flannel",
+          "file": "people/grandpa/green-flannel.human.json",
+          "description": "Grandpa · Dark green flannel",
+          "rig": "human"
+        },
+        {
+          "id": "grandpa-rust-knit-vest",
+          "role": "Grandpa",
+          "variant": "Rust knit vest",
+          "file": "people/grandpa/rust-knit-vest.human.json",
+          "description": "Grandpa · Rust knit vest",
+          "rig": "human"
+        },
+        {
+          "id": "grandpa-navy-work-shirt",
+          "role": "Grandpa",
+          "variant": "Navy work shirt",
+          "file": "people/grandpa/navy-work-shirt.human.json",
+          "description": "Grandpa · Navy work shirt",
+          "rig": "human"
+        },
+        {
+          "id": "grandpa-charcoal-cardigan",
+          "role": "Grandpa",
+          "variant": "Charcoal cardigan",
+          "file": "people/grandpa/charcoal-cardigan.human.json",
+          "description": "Grandpa · Charcoal cardigan",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#5E3A2D",
+        "hair": "#928D85",
+        "hairStyle": "crop",
+        "beardStyle": "trimmed"
+      }
+    },
+    {
+      "id": "teen",
+      "role": "Teen",
+      "variants": [
+        {
+          "id": "teen-black-hoodie",
+          "role": "Teen",
+          "variant": "Black oversized hoodie",
+          "file": "people/teen/black-hoodie.human.json",
+          "description": "Teen · Black oversized hoodie",
+          "rig": "human"
+        },
+        {
+          "id": "teen-burgundy-hoodie",
+          "role": "Teen",
+          "variant": "Burgundy oversized hoodie",
+          "file": "people/teen/burgundy-hoodie.human.json",
+          "description": "Teen · Burgundy oversized hoodie",
+          "rig": "human"
+        },
+        {
+          "id": "teen-forest-zip-hoodie",
+          "role": "Teen",
+          "variant": "Forest zip hoodie",
+          "file": "people/teen/forest-zip-hoodie.human.json",
+          "description": "Teen · Forest zip hoodie",
+          "rig": "human"
+        },
+        {
+          "id": "teen-plum-sweatshirt",
+          "role": "Teen",
+          "variant": "Plum sweatshirt",
+          "file": "people/teen/plum-sweatshirt.human.json",
+          "description": "Teen · Plum sweatshirt",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#C6A17B",
+        "hair": "#2C211F",
+        "hairStyle": "messy-rounded",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "office-worker",
+      "role": "Office worker",
+      "variants": [
+        {
+          "id": "office-worker-light-blue-button-down",
+          "role": "Office worker",
+          "variant": "Light blue rolled-sleeve shirt",
+          "file": "people/office-worker/light-blue-button-down.human.json",
+          "description": "Office worker · Light blue rolled-sleeve shirt",
+          "rig": "human"
+        },
+        {
+          "id": "office-worker-navy-cardigan",
+          "role": "Office worker",
+          "variant": "Navy cardigan",
+          "file": "people/office-worker/navy-cardigan.human.json",
+          "description": "Office worker · Navy cardigan",
+          "rig": "human"
+        },
+        {
+          "id": "office-worker-rust-overshirt",
+          "role": "Office worker",
+          "variant": "Rust overshirt",
+          "file": "people/office-worker/rust-overshirt.human.json",
+          "description": "Office worker · Rust overshirt",
+          "rig": "human"
+        },
+        {
+          "id": "office-worker-oatmeal-knit",
+          "role": "Office worker",
+          "variant": "Oatmeal knit",
+          "file": "people/office-worker/oatmeal-knit.human.json",
+          "description": "Office worker · Oatmeal knit",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#E4C2A8",
+        "hair": "#B88D56",
+        "hairStyle": "crop",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "barista",
+      "role": "Barista",
+      "variants": [
+        {
+          "id": "barista-forest-polo",
+          "role": "Barista",
+          "variant": "Forest-green polo",
+          "file": "people/barista/forest-polo.human.json",
+          "description": "Barista · Forest-green polo",
+          "rig": "human"
+        },
+        {
+          "id": "barista-brown-apron",
+          "role": "Barista",
+          "variant": "Cream tee with brown apron",
+          "file": "people/barista/brown-apron.human.json",
+          "description": "Barista · Cream tee with brown apron",
+          "rig": "human"
+        },
+        {
+          "id": "barista-terracotta-apron",
+          "role": "Barista",
+          "variant": "Terracotta shirt with charcoal apron",
+          "file": "people/barista/terracotta-apron.human.json",
+          "description": "Barista · Terracotta shirt with charcoal apron",
+          "rig": "human"
+        },
+        {
+          "id": "barista-tan-apron-polo",
+          "role": "Barista",
+          "variant": "Navy polo with tan apron",
+          "file": "people/barista/tan-apron-polo.human.json",
+          "description": "Barista · Navy polo with tan apron",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#D5AA85",
+        "hair": "#2D211B",
+        "hairStyle": "bun",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "delivery-driver",
+      "role": "Delivery driver",
+      "variants": [
+        {
+          "id": "delivery-driver-yellow-jacket",
+          "role": "Delivery driver",
+          "variant": "Bright yellow delivery jacket",
+          "file": "people/delivery-driver/yellow-jacket.human.json",
+          "description": "Delivery driver · Bright yellow delivery jacket",
+          "rig": "human"
+        },
+        {
+          "id": "delivery-driver-orange-hi-vis-vest",
+          "role": "Delivery driver",
+          "variant": "Orange high-vis vest",
+          "file": "people/delivery-driver/orange-hi-vis-vest.human.json",
+          "description": "Delivery driver · Orange high-vis vest",
+          "rig": "human"
+        },
+        {
+          "id": "delivery-driver-cobalt-rain-shell",
+          "role": "Delivery driver",
+          "variant": "Cobalt rain shell",
+          "file": "people/delivery-driver/cobalt-rain-shell.human.json",
+          "description": "Delivery driver · Cobalt rain shell",
+          "rig": "human"
+        },
+        {
+          "id": "delivery-driver-olive-delivery-jacket",
+          "role": "Delivery driver",
+          "variant": "Olive delivery jacket",
+          "file": "people/delivery-driver/olive-delivery-jacket.human.json",
+          "description": "Delivery driver · Olive delivery jacket",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#AA7253",
+        "hair": "#211D1B",
+        "hairStyle": "crop",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "teacher",
+      "role": "Teacher",
+      "variants": [
+        {
+          "id": "teacher-teal-blouse",
+          "role": "Teacher",
+          "variant": "Teal blouse",
+          "file": "people/teacher/teal-blouse.human.json",
+          "description": "Teacher · Teal blouse",
+          "rig": "human"
+        },
+        {
+          "id": "teacher-plum-cardigan",
+          "role": "Teacher",
+          "variant": "Plum cardigan",
+          "file": "people/teacher/plum-cardigan.human.json",
+          "description": "Teacher · Plum cardigan",
+          "rig": "human"
+        },
+        {
+          "id": "teacher-sage-button-up",
+          "role": "Teacher",
+          "variant": "Sage button-up",
+          "file": "people/teacher/sage-button-up.human.json",
+          "description": "Teacher · Sage button-up",
+          "rig": "human"
+        },
+        {
+          "id": "teacher-mustard-knit-vest",
+          "role": "Teacher",
+          "variant": "Mustard knit vest",
+          "file": "people/teacher/mustard-knit-vest.human.json",
+          "description": "Teacher · Mustard knit vest",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#B98566",
+        "hair": "#382923",
+        "hairStyle": "curls",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "doctor",
+      "role": "Doctor",
+      "variants": [
+        {
+          "id": "doctor-white-coat-gray-shirt",
+          "role": "Doctor",
+          "variant": "White coat over light gray shirt",
+          "file": "people/doctor/white-coat-gray-shirt.human.json",
+          "description": "Doctor · White coat over light gray shirt",
+          "rig": "human"
+        },
+        {
+          "id": "doctor-teal-scrubs-jacket",
+          "role": "Doctor",
+          "variant": "Short white clinic jacket with teal scrubs",
+          "file": "people/doctor/teal-scrubs-jacket.human.json",
+          "description": "Doctor · Short white clinic jacket with teal scrubs",
+          "rig": "human"
+        },
+        {
+          "id": "doctor-lavender-scrub-coat",
+          "role": "Doctor",
+          "variant": "Lab coat with lavender scrub top",
+          "file": "people/doctor/lavender-scrub-coat.human.json",
+          "description": "Doctor · Lab coat with lavender scrub top",
+          "rig": "human"
+        },
+        {
+          "id": "doctor-soft-blue-clinic-coat",
+          "role": "Doctor",
+          "variant": "Soft-blue clinic coat with gray tee",
+          "file": "people/doctor/soft-blue-clinic-coat.human.json",
+          "description": "Doctor · Soft-blue clinic coat with gray tee",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#EED0BD",
+        "hair": "#674A37",
+        "hairStyle": "crop",
+        "beardStyle": null
+      }
+    },
+    {
+      "id": "gym-coach",
+      "role": "Gym coach",
+      "variants": [
+        {
+          "id": "gym-coach-black-tank",
+          "role": "Gym coach",
+          "variant": "Black tank top",
+          "file": "people/gym-coach/black-tank.human.json",
+          "description": "Gym coach · Black tank top",
+          "rig": "human"
+        },
+        {
+          "id": "gym-coach-royal-blue-training-tee",
+          "role": "Gym coach",
+          "variant": "Royal-blue training tee",
+          "file": "people/gym-coach/royal-blue-training-tee.human.json",
+          "description": "Gym coach · Royal-blue training tee",
+          "rig": "human"
+        },
+        {
+          "id": "gym-coach-dark-red-training-hoodie",
+          "role": "Gym coach",
+          "variant": "Dark-red sleeveless hoodie",
+          "file": "people/gym-coach/dark-red-training-hoodie.human.json",
+          "description": "Gym coach · Dark-red sleeveless hoodie",
+          "rig": "human"
+        },
+        {
+          "id": "gym-coach-slate-track-jacket",
+          "role": "Gym coach",
+          "variant": "Slate track jacket over black tank",
+          "file": "people/gym-coach/slate-track-jacket.human.json",
+          "description": "Gym coach · Slate track jacket over black tank",
+          "rig": "human"
+        }
+      ],
+      "identity": {
+        "skin": "#603E30",
+        "hair": "#211B18",
+        "hairStyle": "buzz",
+        "beardStyle": null
+      }
+    }
+  ],
+  "mascots": [
+    {
+      "id": "tall-robot",
+      "role": "Tall Robot",
+      "variants": [
+        {
+          "id": "tall-robot-silver",
+          "role": "Tall Robot",
+          "variant": "Silver",
+          "file": "mascots/tall-robot/silver.mascot.json",
+          "description": "Tall Robot · Silver",
+          "rig": "mascot"
+        },
+        {
+          "id": "tall-robot-blue-steel",
+          "role": "Tall Robot",
+          "variant": "Blue Steel",
+          "file": "mascots/tall-robot/blue-steel.mascot.json",
+          "description": "Tall Robot · Blue Steel",
+          "rig": "mascot"
+        },
+        {
+          "id": "tall-robot-warm-silver",
+          "role": "Tall Robot",
+          "variant": "Warm Silver",
+          "file": "mascots/tall-robot/warm-silver.mascot.json",
+          "description": "Tall Robot · Warm Silver",
+          "rig": "mascot"
+        },
+        {
+          "id": "tall-robot-pale-chrome",
+          "role": "Tall Robot",
+          "variant": "Pale Chrome",
+          "file": "mascots/tall-robot/pale-chrome.mascot.json",
+          "description": "Tall Robot · Pale Chrome",
+          "rig": "mascot"
+        }
+      ],
+      "signature": {
+        "shape": "tall",
+        "eyeStyle": "terminal",
+        "legs": 4,
+        "antenna": "bulb",
+        "finish": "metallic"
+      }
+    },
+    {
+      "id": "fluffy-creature",
+      "role": "Fluffy Creature",
+      "variants": [
+        {
+          "id": "fluffy-creature-soft-orange",
+          "role": "Fluffy Creature",
+          "variant": "Soft Orange",
+          "file": "mascots/fluffy-creature/soft-orange.mascot.json",
+          "description": "Fluffy Creature · Soft Orange",
+          "rig": "mascot"
+        },
+        {
+          "id": "fluffy-creature-apricot",
+          "role": "Fluffy Creature",
+          "variant": "Apricot",
+          "file": "mascots/fluffy-creature/apricot.mascot.json",
+          "description": "Fluffy Creature · Apricot",
+          "rig": "mascot"
+        },
+        {
+          "id": "fluffy-creature-amber-orange",
+          "role": "Fluffy Creature",
+          "variant": "Amber Orange",
+          "file": "mascots/fluffy-creature/amber-orange.mascot.json",
+          "description": "Fluffy Creature · Amber Orange",
+          "rig": "mascot"
+        },
+        {
+          "id": "fluffy-creature-coral-orange",
+          "role": "Fluffy Creature",
+          "variant": "Coral Orange",
+          "file": "mascots/fluffy-creature/coral-orange.mascot.json",
+          "description": "Fluffy Creature · Coral Orange",
+          "rig": "mascot"
+        }
+      ],
+      "signature": {
+        "shape": "fluffy",
+        "eyeStyle": "dots",
+        "legs": 4,
+        "antenna": "none",
+        "finish": null
+      }
+    },
+    {
+      "id": "wide-blob",
+      "role": "Wide Blob",
+      "variants": [
+        {
+          "id": "wide-blob-leaf-green",
+          "role": "Wide Blob",
+          "variant": "Leaf Green",
+          "file": "mascots/wide-blob/leaf-green.mascot.json",
+          "description": "Wide Blob · Leaf Green",
+          "rig": "mascot"
+        },
+        {
+          "id": "wide-blob-bright-green",
+          "role": "Wide Blob",
+          "variant": "Bright Green",
+          "file": "mascots/wide-blob/bright-green.mascot.json",
+          "description": "Wide Blob · Bright Green",
+          "rig": "mascot"
+        },
+        {
+          "id": "wide-blob-jade",
+          "role": "Wide Blob",
+          "variant": "Jade",
+          "file": "mascots/wide-blob/jade.mascot.json",
+          "description": "Wide Blob · Jade",
+          "rig": "mascot"
+        },
+        {
+          "id": "wide-blob-moss",
+          "role": "Wide Blob",
+          "variant": "Moss",
+          "file": "mascots/wide-blob/moss.mascot.json",
+          "description": "Wide Blob · Moss",
+          "rig": "mascot"
+        }
+      ],
+      "signature": {
+        "shape": "wide",
+        "eyeStyle": "happy",
+        "legs": 2,
+        "antenna": "none",
+        "finish": null
+      }
+    },
+    {
+      "id": "tiny-sprite",
+      "role": "Tiny Sprite",
+      "variants": [
+        {
+          "id": "tiny-sprite-bright-blue",
+          "role": "Tiny Sprite",
+          "variant": "Bright Blue",
+          "file": "mascots/tiny-sprite/bright-blue.mascot.json",
+          "description": "Tiny Sprite · Bright Blue",
+          "rig": "mascot"
+        },
+        {
+          "id": "tiny-sprite-sky-blue",
+          "role": "Tiny Sprite",
+          "variant": "Sky Blue",
+          "file": "mascots/tiny-sprite/sky-blue.mascot.json",
+          "description": "Tiny Sprite · Sky Blue",
+          "rig": "mascot"
+        },
+        {
+          "id": "tiny-sprite-azure",
+          "role": "Tiny Sprite",
+          "variant": "Azure",
+          "file": "mascots/tiny-sprite/azure.mascot.json",
+          "description": "Tiny Sprite · Azure",
+          "rig": "mascot"
+        },
+        {
+          "id": "tiny-sprite-cobalt",
+          "role": "Tiny Sprite",
+          "variant": "Cobalt",
+          "file": "mascots/tiny-sprite/cobalt.mascot.json",
+          "description": "Tiny Sprite · Cobalt",
+          "rig": "mascot"
+        }
+      ],
+      "signature": {
+        "shape": "cube",
+        "eyeStyle": "sleepy",
+        "legs": 2,
+        "antenna": "none",
+        "finish": null
+      }
+    }
+  ]
+}

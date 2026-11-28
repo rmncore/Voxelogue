@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Dad",
+    "description": "Dad · Navy overshirt",
+    "skin": "#D4A47E",
+    "hair": "#65594C",
+    "hairStyle": "crop",
+    "color": "#EEE5D8",
+    "cuff": "#27374C",
+    "pants": "#AAA18D",
+    "shoes": "#514537",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "overshirt",
+        "color": "#354A63",
+        "trim": "#27374C"
+      },
+      "apron": null,
+      "pantsStyle": "chinos"
+    }
+  }
+}

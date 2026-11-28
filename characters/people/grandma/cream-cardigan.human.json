@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandma",
+    "description": "Grandma · Cream cardigan",
+    "skin": "#E8CDBA",
+    "hair": "#B8B9B5",
+    "hairStyle": "curls",
+    "color": "#7E4054",
+    "cuff": "#B7A88F",
+    "pants": "#45464D",
+    "shoes": "#62585A",
+    "outfit": {
+      "shirtStyle": "blouse",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "cardigan",
+        "color": "#D9CDB7",
+        "trim": "#B7A88F"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Delivery driver",
+    "description": "Delivery driver · Olive delivery jacket",
+    "skin": "#AA7253",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#D0B451",
+    "cuff": "#3F4E36",
+    "pants": "#293B50",
+    "shoes": "#303034",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "field-jacket",
+        "color": "#59694C",
+        "trim": "#3F4E36",
+        "reflective": "#D8B848"
+      },
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Gym coach",
+    "description": "Gym coach · Black tank top",
+    "skin": "#603E30",
+    "hair": "#211B18",
+    "hairStyle": "buzz",
+    "color": "#23252A",
+    "cuff": "#23252A",
+    "pants": "#777B80",
+    "shoes": "#282A2D",
+    "outfit": {
+      "shirtStyle": "tank",
+      "sleeveStyle": "sleeveless",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "joggers"
+    }
+  }
+}

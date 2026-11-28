@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teen",
+    "description": "Teen · Plum sweatshirt",
+    "skin": "#C6A17B",
+    "hair": "#2C211F",
+    "hairStyle": "messy-rounded",
+    "color": "#ECE5DA",
+    "cuff": "#4C3D55",
+    "pants": "#667085",
+    "shoes": "#D8D5CE",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "sweater",
+        "color": "#66506C",
+        "trim": "#4C3D55"
+      },
+      "apron": null,
+      "pantsStyle": "cargo"
+    }
+  }
+}

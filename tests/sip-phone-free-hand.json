@@ -1,0 +1,21 @@
+{
+  "title": "Sip with phone in free hand",
+  "set": "desk",
+  "seed": 23,
+  "cast": {
+    "human": { "rig": "human" },
+    "mascot": { "rig": "mascot", "holding": "phone" }
+  },
+  "beats": [
+    {
+      "shot": "two",
+      "speaker": "mascot",
+      "text": "Let me take a sip.",
+      "mood": "happy",
+      "action": "sip",
+      "actionAt": 0.16,
+      "actionDuration": 1.1,
+      "hold": 0.18
+    }
+  ]
+}

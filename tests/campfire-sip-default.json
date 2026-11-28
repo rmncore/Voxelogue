@@ -1,0 +1,41 @@
+{
+  "title": "Campfire cup reach default Claude",
+  "set": "campfire",
+  "light": "night",
+  "seed": 137,
+  "skyline": "reference",
+  "cast": {
+    "host": {
+      "rig": "human",
+      "displayName": "Host",
+      "color": "#493cbd",
+      "pants": "#3b2925"
+    },
+    "claude": {
+      "rig": "mascot",
+      "displayName": "Claude",
+      "color": "#c45336",
+      "limbs": "#9f3324",
+      "shape": "cube",
+      "size": 1,
+      "legs": 4,
+      "eyeStyle": "tall",
+      "eyeSpacing": 1,
+      "holding": "none"
+    }
+  },
+  "beats": [
+    {
+      "shot": "wide",
+      "speaker": null,
+      "text": "",
+      "actor": "claude",
+      "action": "sip",
+      "actionAt": 0.25,
+      "actionDuration": 1.2,
+      "hold": 1.8,
+      "set": "campfire",
+      "mood": "happy"
+    }
+  ]
+}

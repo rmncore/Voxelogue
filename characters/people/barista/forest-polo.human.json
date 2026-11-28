@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Barista",
+    "description": "Barista · Forest-green polo",
+    "skin": "#D5AA85",
+    "hair": "#2D211B",
+    "hairStyle": "bun",
+    "color": "#315C45",
+    "cuff": "#315C45",
+    "pants": "#242629",
+    "shoes": "#232326",
+    "outfit": {
+      "shirtStyle": "polo",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

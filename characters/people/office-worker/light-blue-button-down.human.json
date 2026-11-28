@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Office worker",
+    "description": "Office worker · Light blue rolled-sleeve shirt",
+    "skin": "#E4C2A8",
+    "hair": "#B88D56",
+    "hairStyle": "crop",
+    "color": "#83B5D1",
+    "cuff": "#83B5D1",
+    "pants": "#45464B",
+    "shoes": "#36343A",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "rolled",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

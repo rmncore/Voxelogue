@@ -1,0 +1,3 @@
+[campfire:night]
+Host: Let's keep the marshmallows close to the fire.
+Claude: I'll take a careful sip while it warms up.

@@ -1,0 +1,29 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Delivery driver",
+    "description": "Delivery driver · Cobalt rain shell",
+    "skin": "#AA7253",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#2B3953",
+    "cuff": "#1D4D8C",
+    "pants": "#252930",
+    "shoes": "#2F3032",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "rain-jacket",
+        "color": "#2869B5",
+        "trim": "#1D4D8C",
+        "reflective": "#A9D246"
+      },
+      "apron": null,
+      "pantsStyle": "cargo"
+    }
+  }
+}

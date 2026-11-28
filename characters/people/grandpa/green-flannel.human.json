@@ -1,0 +1,26 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandpa",
+    "description": "Grandpa · Dark green flannel",
+    "skin": "#5E3A2D",
+    "hair": "#928D85",
+    "hairStyle": "crop",
+    "color": "#3F5D45",
+    "cuff": "#293F38",
+    "pants": "#664A37",
+    "shoes": "#362B25",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "plaid",
+      "patternColor": "#293F38",
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "corduroy"
+    },
+    "beardStyle": "trimmed",
+    "beardColor": "#928D85"
+  }
+}

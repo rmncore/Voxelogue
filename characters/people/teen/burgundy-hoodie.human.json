@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teen",
+    "description": "Teen · Burgundy oversized hoodie",
+    "skin": "#C6A17B",
+    "hair": "#2C211F",
+    "hairStyle": "messy-rounded",
+    "color": "#ECE3D8",
+    "cuff": "#552D38",
+    "pants": "#2B3D58",
+    "shoes": "#D3D0CA",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "hoodie",
+        "color": "#753B4A",
+        "trim": "#552D38"
+      },
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}

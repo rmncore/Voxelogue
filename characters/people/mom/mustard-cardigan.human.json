@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Mom",
+    "description": "Mom · Mustard cardigan",
+    "skin": "#8B5942",
+    "hair": "#2B211F",
+    "hairStyle": "shoulder-length",
+    "color": "#F1E7D5",
+    "cuff": "#A97C24",
+    "pants": "#18243B",
+    "shoes": "#44352F",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "cardigan",
+        "color": "#C89A32",
+        "trim": "#A97C24"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

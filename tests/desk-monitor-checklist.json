@@ -1,0 +1,30 @@
+{
+  "title": "Three Days Off",
+  "set": "desk",
+  "light": "night",
+  "seed": 53042,
+  "skyline": "reference",
+  "captionMode": "beat",
+  "cast": {
+    "human": { "rig": "human" },
+    "mascot": { "rig": "mascot", "reference": "../ember.mascot.json" }
+  },
+  "beats": [
+    {
+      "shot": "wide",
+      "speaker": "human",
+      "text": "Enjoy your break. I've got this.",
+      "hold": 0.4,
+      "phone": {
+        "title": "While you're away (Day 1 of 3)",
+        "items": [
+          { "text": "Website rebuilt, loads in 0.8s", "done": true },
+          { "text": "30 days of posts, scheduled", "done": true },
+          { "text": "14 competitors mapped", "done": true },
+          { "text": "Launch plan: phases 1–4", "done": true },
+          { "text": "3 customers said yes", "done": false }
+        ]
+      }
+    }
+  ]
+}

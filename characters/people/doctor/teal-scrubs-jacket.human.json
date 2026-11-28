@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Doctor",
+    "description": "Doctor · Short white clinic jacket with teal scrubs",
+    "skin": "#EED0BD",
+    "hair": "#674A37",
+    "hairStyle": "crop",
+    "color": "#397B79",
+    "cuff": "#D4D8D4",
+    "pants": "#275C5A",
+    "shoes": "#343C41",
+    "outfit": {
+      "shirtStyle": "scrubs",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "clinic-jacket",
+        "color": "#EEEFEA",
+        "trim": "#D4D8D4"
+      },
+      "apron": null,
+      "pantsStyle": "scrubs"
+    }
+  }
+}

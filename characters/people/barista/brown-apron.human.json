@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Barista",
+    "description": "Barista · Cream tee with brown apron",
+    "skin": "#D5AA85",
+    "hair": "#2D211B",
+    "hairStyle": "bun",
+    "color": "#EDE5D8",
+    "cuff": "#EDE5D8",
+    "pants": "#30343A",
+    "shoes": "#27282A",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": {
+        "color": "#72513C",
+        "trim": "#533D30"
+      },
+      "pantsStyle": "jeans"
+    }
+  }
+}

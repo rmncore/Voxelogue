@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Mom",
+    "description": "Mom · Plum knit",
+    "skin": "#8B5942",
+    "hair": "#2B211F",
+    "hairStyle": "shoulder-length",
+    "color": "#F0E8DC",
+    "cuff": "#59415D",
+    "pants": "#4A553F",
+    "shoes": "#48372F",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "sweater",
+        "color": "#70516F",
+        "trim": "#59415D"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Gym coach",
+    "description": "Gym coach · Dark-red sleeveless hoodie",
+    "skin": "#603E30",
+    "hair": "#211B18",
+    "hairStyle": "buzz",
+    "color": "#27282B",
+    "cuff": "#652E32",
+    "pants": "#4B4E54",
+    "shoes": "#282A2D",
+    "outfit": {
+      "shirtStyle": "tank",
+      "sleeveStyle": "sleeveless",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "sleeveless-hoodie",
+        "color": "#843C3D",
+        "trim": "#652E32"
+      },
+      "apron": null,
+      "pantsStyle": "joggers"
+    }
+  }
+}

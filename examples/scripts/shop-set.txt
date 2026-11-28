@@ -1,0 +1,6 @@
+[shop:day]
+Host: The new shirts are ready for the front rail.
+Claude: I folded the blue ones for the shelves.
+[shop:night]
+Host: The store looks warmer after closing.
+Claude: The display mannequin is still on duty.

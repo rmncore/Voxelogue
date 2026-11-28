@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Shopkeeper",
+    "description": "Shopkeeper · Olive apron",
+    "skin": "#9D674B",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#8D9A78",
+    "cuff": "#8D9A78",
+    "pants": "#263744",
+    "shoes": "#312C27",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": {
+        "color": "#657047",
+        "trim": "#4B5637"
+      },
+      "pantsStyle": "jeans"
+    }
+  }
+}

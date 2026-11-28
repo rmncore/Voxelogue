@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Shopkeeper",
+    "description": "Shopkeeper · Indigo apron",
+    "skin": "#9D674B",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#E7DFD2",
+    "cuff": "#E7DFD2",
+    "pants": "#22252A",
+    "shoes": "#292929",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": {
+        "color": "#3E4E78",
+        "trim": "#2D395B"
+      },
+      "pantsStyle": "slacks"
+    }
+  }
+}

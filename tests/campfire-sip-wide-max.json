@@ -1,0 +1,38 @@
+{
+  "title": "Campfire cup reach Wide/max",
+  "set": "campfire",
+  "light": "night",
+  "seed": 137,
+  "skyline": "reference",
+  "cast": {
+    "host": {
+      "rig": "human",
+      "displayName": "Host",
+      "color": "#493cbd",
+      "pants": "#3b2925"
+    },
+    "claude": {
+      "rig": "mascot",
+      "displayName": "Claude",
+      "color": "#c14d28",
+      "shape": "wide",
+      "size": 1.3,
+      "legs": 4,
+      "holding": "cup"
+    }
+  },
+  "beats": [
+    {
+      "shot": "wide",
+      "speaker": null,
+      "text": "",
+      "actor": "claude",
+      "action": "sip",
+      "actionAt": 0.25,
+      "actionDuration": 1.2,
+      "hold": 1.8,
+      "set": "campfire",
+      "mood": "happy"
+    }
+  ]
+}

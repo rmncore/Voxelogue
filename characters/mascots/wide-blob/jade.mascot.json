@@ -1,0 +1,16 @@
+{
+  "format": "voxel-mascot-v1",
+  "character": {
+    "rig": "mascot",
+    "displayName": "Wide Blob",
+    "description": "Wide Blob · Jade",
+    "color": "#45A579",
+    "limbs": "#2E755D",
+    "shape": "wide",
+    "size": 1.0,
+    "legs": 2,
+    "eyeStyle": "happy",
+    "antenna": "none",
+    "holding": "none"
+  }
+}

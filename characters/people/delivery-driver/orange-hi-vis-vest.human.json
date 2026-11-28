@@ -1,0 +1,29 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Delivery driver",
+    "description": "Delivery driver · Orange high-vis vest",
+    "skin": "#AA7253",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#253E5A",
+    "cuff": "#B6532B",
+    "pants": "#3B3D43",
+    "shoes": "#302F32",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "vest",
+        "color": "#E27537",
+        "trim": "#B6532B",
+        "reflective": "#EEE4C5"
+      },
+      "apron": null,
+      "pantsStyle": "cargo"
+    }
+  }
+}

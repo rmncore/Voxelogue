@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Office worker",
+    "description": "Office worker · Rust overshirt",
+    "skin": "#E4C2A8",
+    "hair": "#B88D56",
+    "hairStyle": "crop",
+    "color": "#D8D5CD",
+    "cuff": "#7E402E",
+    "pants": "#3E4248",
+    "shoes": "#39373A",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "short",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "overshirt",
+        "color": "#A5573A",
+        "trim": "#7E402E"
+      },
+      "apron": null,
+      "pantsStyle": "chinos"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Dad",
+    "description": "Dad · Green-blue plaid",
+    "skin": "#D4A47E",
+    "hair": "#65594C",
+    "hairStyle": "crop",
+    "color": "#4C755D",
+    "cuff": "#3E6580",
+    "pants": "#B99E73",
+    "shoes": "#6A4B36",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "plaid",
+      "patternColor": "#3E6580",
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "chinos"
+    }
+  }
+}

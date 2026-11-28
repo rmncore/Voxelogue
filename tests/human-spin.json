@@ -1,0 +1,26 @@
+{
+  "title": "Human full-body spin regression",
+  "set": "gym",
+  "seed": 137,
+  "skyline": "reference",
+  "captionMode": "beat",
+  "cast": {
+    "host": {
+      "rig": "human"
+    },
+    "mascot": {
+      "reference": "../ember.mascot.json"
+    }
+  },
+  "beats": [
+    {
+      "shot": "wide",
+      "speaker": "host",
+      "text": "Watch this full-body turn.",
+      "action": "spin",
+      "actionAt": 0.2,
+      "actionDuration": 1.4,
+      "hold": 0.8
+    }
+  ]
+}

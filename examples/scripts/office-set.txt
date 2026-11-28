@@ -1,0 +1,6 @@
+[office:night]
+Host: The city is still lit beyond the window.
+Claude: I will finish the report before sunrise.
+[office:day]
+Host: The morning light makes this room feel different.
+Claude: The desk and monitor stay in the same place.

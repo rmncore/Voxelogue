@@ -1,0 +1,25 @@
+{
+  "title": "Campfire OTS mascot speaker grip QA",
+  "set": "campfire",
+  "captionMode": "beat",
+  "seed": 217,
+  "cast": {
+    "host": {
+      "rig": "human",
+      "voice": "Microsoft David Desktop"
+    },
+    "claude": {
+      "reference": "../ember.mascot.json",
+      "voice": "Microsoft Zira Desktop"
+    }
+  },
+  "beats": [
+    {
+      "shot": "mascot",
+      "speaker": "claude",
+      "text": "I saved one right here.",
+      "camera": "ots",
+      "hold": 2
+    }
+  ]
+}

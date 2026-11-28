@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Mom",
+    "description": "Mom · Rust cardigan",
+    "skin": "#8B5942",
+    "hair": "#2B211F",
+    "hairStyle": "shoulder-length",
+    "color": "#F1E5D3",
+    "cuff": "#7E382E",
+    "pants": "#34353A",
+    "shoes": "#46362F",
+    "outfit": {
+      "shirtStyle": "shirt",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "cardigan",
+        "color": "#A94F3A",
+        "trim": "#7E382E"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

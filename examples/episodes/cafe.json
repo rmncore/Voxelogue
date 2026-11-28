@@ -1,0 +1,65 @@
+{
+  "title": "Before opening",
+  "set": "cafe",
+  "seed": 824,
+  "cast": {
+    "owner": {
+      "rig": "human",
+      "skin": "#b97855",
+      "hair": "#48232a",
+      "hairStyle": "crop",
+      "color": "#49777c",
+      "cuff": "#2d4f53",
+      "voice": "Microsoft Zira Desktop"
+    },
+    "robot": {
+      "rig": "mascot",
+      "color": "#39b2a4",
+      "limbs": "#8fc3a2",
+      "voice": "Microsoft David Desktop",
+      "rate": 2
+    }
+  },
+  "beats": [
+    {
+      "shot": "two",
+      "speaker": "owner",
+      "text": "Please tell me the coffee machine works.",
+      "action": "raise"
+    },
+    {
+      "shot": "mascot",
+      "speaker": "robot",
+      "text": "It made sixty cups.",
+      "push": 0.12
+    },
+    {
+      "shot": "human",
+      "speaker": "owner",
+      "text": "We haven't opened yet.",
+      "action": "tilt",
+      "hold": 2.1,
+      "cuts": [
+        {
+          "at": 1.0,
+          "shot": "phone"
+        }
+      ],
+      "phone": {
+        "title": "Today's orders",
+        "items": [
+          "60 espressos",
+          "One customer",
+          "Delivery address: my desk"
+        ]
+      }
+    },
+    {
+      "shot": "wide",
+      "speaker": "robot",
+      "text": "I had a long night.",
+      "hold": 0.7
+    }
+  ],
+  "captionMode": "beat"
+}

@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Grandma",
+    "description": "Grandma · Lavender knit",
+    "skin": "#E8CDBA",
+    "hair": "#B8B9B5",
+    "hairStyle": "curls",
+    "color": "#EEE3D8",
+    "cuff": "#806B95",
+    "pants": "#898A8D",
+    "shoes": "#777678",
+    "outfit": {
+      "shirtStyle": "sweater",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "sweater",
+        "color": "#9A82AD",
+        "trim": "#806B95"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

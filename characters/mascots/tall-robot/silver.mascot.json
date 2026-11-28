@@ -1,0 +1,18 @@
+{
+  "format": "voxel-mascot-v1",
+  "character": {
+    "rig": "mascot",
+    "displayName": "Tall Robot",
+    "description": "Tall Robot · Silver",
+    "color": "#CDD3DA",
+    "limbs": "#86919E",
+    "shape": "tall",
+    "size": 1.0,
+    "legs": 4,
+    "eyeStyle": "terminal",
+    "antenna": "bulb",
+    "holding": "none",
+    "finish": "metallic",
+    "metalHighlight": "#E0E5EA"
+  }
+}

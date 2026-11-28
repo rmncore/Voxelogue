@@ -1,0 +1,31 @@
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+.audio-cache/
+
+# Generated output
+build/
+renders/
+logs/
+*.log
+.hyperframes/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Third-party assets that may not be redistributed.
+# Supply your own locally; see README "Optional assets".
+assets/sfx/*
+!assets/sfx/README.md
+assets/text-presets/*
+!assets/text-presets/README.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

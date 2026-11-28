@@ -1,0 +1,26 @@
+{
+  "title": "Campfire mascot spin regression",
+  "set": "campfire",
+  "seed": 137,
+  "skyline": "reference",
+  "captionMode": "beat",
+  "cast": {
+    "host": {
+      "rig": "human"
+    },
+    "mascot": {
+      "reference": "../ember.mascot.json"
+    }
+  },
+  "beats": [
+    {
+      "shot": "two",
+      "speaker": "mascot",
+      "text": "The fire keeps turning.",
+      "action": "spin",
+      "actionAt": 0.4,
+      "actionDuration": 0.8,
+      "hold": 0.8
+    }
+  ]
+}

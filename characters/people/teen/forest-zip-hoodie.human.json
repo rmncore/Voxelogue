@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teen",
+    "description": "Teen · Forest zip hoodie",
+    "skin": "#C6A17B",
+    "hair": "#2C211F",
+    "hairStyle": "messy-rounded",
+    "color": "#D1D0C9",
+    "cuff": "#243E34",
+    "pants": "#24272E",
+    "shoes": "#D6D4D1",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "zip-hoodie",
+        "color": "#345846",
+        "trim": "#243E34"
+      },
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}

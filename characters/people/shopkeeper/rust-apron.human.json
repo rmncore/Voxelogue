@@ -1,0 +1,27 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Shopkeeper",
+    "description": "Shopkeeper · Rust apron",
+    "skin": "#9D674B",
+    "hair": "#211D1B",
+    "hairStyle": "crop",
+    "color": "#F1EEE7",
+    "cuff": "#F1EEE7",
+    "pants": "#343434",
+    "shoes": "#292929",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": null,
+      "apron": {
+        "color": "#A24835",
+        "trim": "#80372C"
+      },
+      "pantsStyle": "slacks"
+    }
+  }
+}

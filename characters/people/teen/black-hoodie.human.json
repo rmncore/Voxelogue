@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teen",
+    "description": "Teen · Black oversized hoodie",
+    "skin": "#C6A17B",
+    "hair": "#2C211F",
+    "hairStyle": "messy-rounded",
+    "color": "#25252B",
+    "cuff": "#3B3B42",
+    "pants": "#31577D",
+    "shoes": "#D5D2CC",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "hoodie",
+        "color": "#25252B",
+        "trim": "#3B3B42"
+      },
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}

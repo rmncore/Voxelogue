@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Teacher",
+    "description": "Teacher · Plum cardigan",
+    "skin": "#B98566",
+    "hair": "#382923",
+    "hairStyle": "curls",
+    "color": "#EFE7DD",
+    "cuff": "#593C59",
+    "pants": "#303B55",
+    "shoes": "#43383A",
+    "outfit": {
+      "shirtStyle": "blouse",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "cardigan",
+        "color": "#754B70",
+        "trim": "#593C59"
+      },
+      "apron": null,
+      "pantsStyle": "slacks"
+    }
+  }
+}

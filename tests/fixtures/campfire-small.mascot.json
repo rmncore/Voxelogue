@@ -1,0 +1,14 @@
+{
+  "format": "voxel-mascot-v1",
+  "character": {
+    "rig": "mascot",
+    "displayName": "prop-box",
+    "color": "#c45336",
+    "limbs": "#9f3324",
+    "shape": "fluffy",
+    "size": 0.7,
+    "legs": 4,
+    "eyeStyle": "tall",
+    "holding": "box"
+  }
+}
