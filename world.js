@@ -1,4 +1,6 @@
 import * as THREE from './vendor/three.module.js';
+import { blinkClosure, saccadeGaze, springFollow, onset, pendulumAngles, smoothNoise, seedFrom, clamp }
+  from './naturalism.js';
 
 const CAMPFIRE_MASCOT_YAW = -0.12;
 const MASCOT_ARM_Y = -0.12;
@@ -59,6 +61,28 @@ function group(parent, x, y, z) {
   result.position.set(x, y, z);
   parent.add(result);
   return result;
+}
+
+// Hang set pieces from a pivot at their attachment point so they can sway
+// like a pendulum. Parts keep their exact rest position.
+function hangFrom(parent, [x, y, z], parts, { length, amplitude, seed = 0 }) {
+  const pivot = group(parent, x, y, z);
+  for (const part of parts) {
+    part.position.x -= x;
+    part.position.y -= y;
+    part.position.z -= z;
+    pivot.add(part);
+  }
+  pivot.userData.swing = { length, amplitude, seed };
+  return pivot;
+}
+
+// Plants and other rooted pieces bend slightly from their base.
+function rootAt(parent, [x, y, z], parts, { amplitude, seed = 0 }) {
+  const pivot = hangFrom(parent, [x, y, z], parts, { length: 1, amplitude: 0, seed });
+  pivot.userData.swing = null;
+  pivot.userData.sway = { amplitude, seed };
+  return pivot;
 }
 
 function poseBlockSegment(segment, start, end) {
@@ -727,6 +751,7 @@ export function human(root, spec) {
   // as pale strips at the sides of the narrower front panel.
   const pulloverStyles = ['sweater', 'hoodie', 'hi-vis-jacket', 'rain-jacket'];
   const pullover = Boolean(outerwear) && pulloverStyles.includes(outerwear.style ?? 'jacket');
+  let hood = null;
   const torso = box(parent, (pullover ? outerCloth : cloth).clone(), 0, 1.28, 0, bodyWidth, 0.78, 0.47);
   const vertices = torso.geometry.getAttribute('position');
   const tint = [];
@@ -773,7 +798,7 @@ export function human(root, spec) {
       }
     }
     if (style === 'hoodie' || style === 'zip-hoodie' || style === 'sleeveless-hoodie') {
-      const hood = mesh(parent, new THREE.IcosahedronGeometry(0.25, 1), outerCloth,
+      hood = mesh(parent, new THREE.IcosahedronGeometry(0.25, 1), outerCloth,
         0, 1.80, -0.17);
       hood.scale.set(0.78, 0.66, 0.55);
     }
@@ -870,6 +895,7 @@ export function human(root, spec) {
   // above the hair in close-ups and tilted poses.
   const cap = mesh(head, new THREE.IcosahedronGeometry(0.60, 1), hair, 0, 0.40, -0.018);
   cap.scale.set(1.00, hairStyle === 'buzz' ? 0.34 : hairStyle === 'crop' ? 0.44 : 0.49, 0.88);
+  const looseHairStart = head.children.length;
   if (hairStyle === 'shoulder-length') {
     box(head, hair, 0, -0.24, -0.17, 0.82, 0.61, 0.24);
     for (const side of [-1, 1]) {
@@ -922,6 +948,13 @@ export function human(root, spec) {
       spike.rotation.z = lean;
     }
   }
+  // Loose hair (curls, clumps, tufts, long sides) moves on its own pivot at
+  // the crown for secondary motion. The crown cap stays fixed to the skull.
+  const looseHair = group(head, 0, 0.40, 0);
+  for (const part of head.children.slice(looseHairStart, -1)) {
+    part.position.y -= 0.40;
+    looseHair.add(part);
+  }
   if (spec.beardStyle === 'trimmed') {
     const beard = material(spec.beardColor ?? spec.hair ?? '#85827d');
     box(head, beard, 0, -0.38, 0.435, 0.44, 0.16, 0.13);
@@ -955,7 +988,9 @@ export function human(root, spec) {
   seatedBody.visible = false;
   lowerBody.visible = false;
   return { parent: root, waist, upperBody, lowerBody, standingBody, seatedBody, standingPelvis, seatedPelvis, torso, legJoints,
-    head, eyes, mouth, arms, elbows, hands, brows, skin, faceSkin,
+    head, eyes, mouth, arms, elbows, hands, brows, skin, faceSkin, hood, looseHair,
+    hoodBase: hood ? hood.position.clone() : null,
+    eyeBase: eyes.map(eye => eye.position.clone()),
     clearanceTargets: [
       { object: torso, label: 'human torso' },
       { object: head, label: 'human head' },
@@ -1044,10 +1079,14 @@ export function mascot(parent, spec) {
       0.052, 0.315, eyeWidth, eyeHeight, 0.014);
     return eye;
   });
+  // The antenna hangs from a pivot at the stalk base so it can flex with
+  // spring physics. At rest the geometry is identical to the original.
+  let antenna = null;
   if ((spec.antenna ?? spec.accessory) === 'bulb') {
-    box(head, leg, 0, 0.365, 0, 0.09, 0.095, 0.09);
-    mesh(head, new THREE.IcosahedronGeometry(0.105, 0),
-      unlit(0xffdc83), 0, 0.485, 0);
+    antenna = group(head, 0, 0.3175, 0);
+    box(antenna, leg, 0, 0.0475, 0, 0.09, 0.095, 0.09);
+    mesh(antenna, new THREE.IcosahedronGeometry(0.105, 0),
+      unlit(0xffdc83), 0, 0.1675, 0);
   }
 
   const logoMark = String(spec.logoMark ?? '').trim().slice(0, 5);
@@ -1159,7 +1198,10 @@ export function mascot(parent, spec) {
     return segment;
   });
   return { parent, head, bodyPivot, eyes, arms, armBlocks, wristBlocks, sipArmSegments,
-    footMeshes, baseHeight, heldProp, boxGrips, holding,
+    footMeshes, baseHeight, heldProp, boxGrips, holding, antenna,
+    baseScale: head.scale.clone(),
+    eyeBase: eyes.map(eye => eye.position.clone()),
+    footDepth: spec.legs === 0 ? 0.32 : 0.544,
     clearanceTargets: [
       { object: shell, label: 'mascot body' },
       ...arms.map((object, index) => ({ object, label: `mascot arm ${index + 1}` })),
@@ -1537,8 +1579,10 @@ function gymSet(scene, light) {
   const punchingBag = mesh(scene, new THREE.CylinderGeometry(0.30, 0.34, 1.48, 8), bag,
     -4.35, 2.01, -0.98);
   punchingBag.rotation.z = 0.01;
-  box(scene, bagBand, -4.35, 2.55, -0.98, 0.57, 0.09, 0.57);
-  box(scene, bagBand, -4.35, 1.42, -0.98, 0.62, 0.08, 0.62);
+  const bagBands = [box(scene, bagBand, -4.35, 2.55, -0.98, 0.57, 0.09, 0.57),
+    box(scene, bagBand, -4.35, 1.42, -0.98, 0.62, 0.08, 0.62)];
+  hangFrom(scene, [-4.35, 3.225, -0.98], [chain, punchingBag, ...bagBands],
+    { length: 1.5, amplitude: 0.028, seed: 1.3 });
 
   // Treadmill fills the front-left corner, with a low deck, hand rails, and a
   // small console screen so it reads as a separate machine at set-preview size.
@@ -1702,11 +1746,13 @@ function quickPlaceSet(scene, set, light, classroomLesson = false) {
     for (let row = 1; row < levels; row++) box(scene, wood, x, y + row * 0.36, z, width, 0.055, 0.52);
   };
   const pendant = (x, color = 0xffd89c) => {
-    box(scene, dark, x, 3.55, -0.62, 0.035, 0.75, 0.035);
+    const cord = box(scene, dark, x, 3.55, -0.62, 0.035, 0.75, 0.035);
     const shade = mesh(scene, new THREE.CylinderGeometry(0.10, 0.25, 0.20, 8), material(color), x, 3.12, -0.62);
     const glow = new THREE.PointLight(color, day ? 0.42 : 1.4, 3.2, 2);
     glow.position.set(x, 3.00, -0.62);
     scene.add(shade, glow);
+    hangFrom(scene, [x, 3.925, -0.62], [cord, shade, glow],
+      { length: 0.85, amplitude: 0.022, seed: x * 1.7 });
   };
 
   switch (set) {
@@ -1763,7 +1809,10 @@ function quickPlaceSet(scene, set, light, classroomLesson = false) {
       texturedPanel(tv, 0, 0.014, 0.129, 1.35, 0.72, 'MOVIE NIGHT', day ? '#dce9f6' : '#141a2f', day ? '#31445b' : '#abcaff');
       box(tv, unlit(0x8db9c9), 0.65, -0.378, 0.130, 0.03, 0.017, 0.009);
       box(scene, material(day ? 0x778c86 : 0x3d544d), -3.2, 0.60, -1.3, 0.72, 0.95, 0.58);
-      for (const x of [-3.38, -3.02]) mesh(scene, new THREE.ConeGeometry(0.28, 0.74, 5), material(day ? 0x4e7759 : 0x365343), x, 1.28, -1.3);
+      for (const x of [-3.38, -3.02]) {
+        const leaves = mesh(scene, new THREE.ConeGeometry(0.28, 0.74, 5), material(day ? 0x4e7759 : 0x365343), x, 1.28, -1.3);
+        rootAt(scene, [x, 0.91, -1.3], [leaves], { amplitude: 0.03, seed: x });
+      }
       const lamp = group(scene, -1.49, 2.49, -1.58);
       const ceilingY = 3.86;
       const ceiling = box(scene, material(day ? 0xe2d9ce : 0x51495b), 0, ceilingY + 0.06, -0.25, 22, 0.12, 4.6);
@@ -1777,6 +1826,8 @@ function quickPlaceSet(scene, set, light, classroomLesson = false) {
       const lampLight = new THREE.PointLight(0xffbe83, day ? 0.48 : 2.3, 4, 2);
       lampLight.position.y = -0.22;
       lamp.add(lampLight);
+      hangFrom(scene, [-1.49, ceilingY - 0.035, -1.58], [lamp],
+        { length: ceilingY - 2.49, amplitude: 0.02, seed: 2.6 });
       break;
     }
     case 'bedroom': {
@@ -2461,6 +2512,9 @@ export function createWorld(canvas, episode) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, renderWidth / renderHeight, 0.1, 40);
   const layouts = new Map();
+  // Natural acting and secondary physics are on by default; set
+  // "naturalMotion": false in an episode to compare with the plain rig.
+  const natural = episode.naturalMotion !== false;
   const defaultLights = {
     campfire: 'night', cafe: 'golden-hour', desk: 'night', podcast: 'night',
     office: 'night', gym: 'night', shop: 'day',
@@ -2743,6 +2797,26 @@ export function createWorld(canvas, episode) {
       renderer.setClearColor(day ? 0x696371 : 0x171321);
     }
     applyLightingProfile(set, light);
+    if (natural) {
+      const entry = layouts.get(activeLayoutKey);
+      if (!entry.hangers) {
+        entry.hangers = [];
+        entry.layout.traverse(object => {
+          if (object.userData.swing || object.userData.sway) entry.hangers.push(object);
+        });
+      }
+      for (const pivot of entry.hangers) {
+        if (pivot.userData.swing) {
+          const { length, amplitude, seed } = pivot.userData.swing;
+          const angles = pendulumAngles(t, length, amplitude, seed);
+          pivot.rotation.set(angles.x, 0, angles.z);
+        } else {
+          const { amplitude, seed } = pivot.userData.sway;
+          pivot.rotation.set(0.4 * amplitude * smoothNoise(t * 0.5, seed + 9),
+            0, amplitude * smoothNoise(t * 0.7, seed));
+        }
+      }
+    }
     if (classroomLesson && light === 'day') {
       ambient.intensity = 1.05;
       key.intensity = 1.6;
@@ -3144,15 +3218,19 @@ export function createWorld(canvas, episode) {
         actor.head.rotation.x -= 0.30 * gesture;
         actor.parent.position.z -= 0.12 * gesture;
       }
-      const blink = spec.rig === 'human'
-        ? (t + 0.3) % 3.85 < 0.10
-        : mascotBlink(t);
+      const actorSeed = actor.naturalSeed ??= seedFrom(`${id}:${spec.rig}`);
+      const forcedBlinks = actionActor === id && beat.action && beat.action !== 'eyeroll'
+        ? [t - time + (beat.actionAt ?? 0) - 0.04] : [];
+      const lidClosure = natural
+        ? blinkClosure(t, actorSeed, forcedBlinks)
+        : (spec.rig === 'human' ? (t + 0.3) % 3.85 < 0.10 : mascotBlink(t)) ? 1 : 0;
+      const blink = lidClosure > 0.5;
       const mood = actionActor === id ? (beat.mood ?? 'neutral').toLowerCase() : 'neutral';
       // Mascot listener: eyes open a touch wider while the other actor talks.
       const mascotListen = !humanRig && talking && !active
         ? Math.min(1, Math.max(0, (time - 0.15) / 0.45)) : 0;
       for (const [eyeIndex, eye] of actor.eyes.entries()) {
-        eye.scale.y = blink ? 0.12 : 1 + 0.08 * mascotListen;
+        eye.scale.y = THREE.MathUtils.lerp(1 + 0.08 * mascotListen, 0.12, lidClosure);
         // Brief squint on stressed syllables so the cube reads as speaking.
         if (!humanRig && !blink && energy > 0.62) eye.scale.y *= 0.86;
         eye.rotation.z = 0;
@@ -3410,6 +3488,143 @@ export function createWorld(canvas, episode) {
           spinning ? spinYaw : 0, 0.012 * fireSway);
         actor.head.rotation.z -= 0.012 * fireSway;
         actor.arms[0].rotation.x -= 0.08 + 0.045 * fireBreath;
+      }
+
+      if (natural) {
+        // ---- Natural acting and secondary physics (see naturalism.js) ----
+        // Drivers are pure functions of beat-local time so springs can be
+        // evaluated by convolution at any seek position.
+        const mine = actionActor === id;
+        const actionAt = beat.actionAt ?? 0;
+        const actionDuration = beat.actionDuration ?? 0.95;
+        const progressAt = tt => (tt - actionAt) / actionDuration;
+        const envelopeAt = tt => {
+          if (!mine) return 0;
+          const p = progressAt(tt);
+          return p > 0 && p < 1 ? Math.sin(Math.PI * p) ** 2 : 0;
+        };
+        // A short wind-up just before an action begins.
+        const anticipationAt = tt => {
+          if (!mine) return 0;
+          const p = progressAt(tt);
+          return p > -0.2 && p < 0.06 ? Math.sin(Math.PI * (p + 0.2) / 0.26) : 0;
+        };
+        const speakerEnergyAt = tt => {
+          if (!beat.speaker || tt < 0 || tt >= beat.speech) return 0;
+          const index = Math.min(beat.energy.length - 1, Math.max(0, Math.floor(tt * 30)));
+          return beat.energy[index] ?? 0;
+        };
+        const myEnergyAt = tt => (beat.speaker === id ? speakerEnergyAt(tt) : 0);
+        const liftScale = { hop: 0.32, celebrate: 0.24, slump: -0.17 }[beat.action] ?? 0;
+        const crouch = liftScale > 0 ? 0.06 : 0;
+        const liftAt = tt => (mine ? liftScale * envelopeAt(tt) - crouch * anticipationAt(tt) : 0)
+          + 0.025 * myEnergyAt(tt);
+        const yawAt = tt => {
+          if (!mine) return 0;
+          const g = envelopeAt(tt);
+          if (beat.action === 'glance') return -0.36 * g;
+          if (beat.action === 'shake') return 0.48 * g * Math.sin(4 * Math.PI * progressAt(tt));
+          if (beat.action === 'look') return 0.30 * g;
+          return 0;
+        };
+        const emphasisAt = tt => onset(myEnergyAt, tt);
+        const lagLift = springFollow(liftAt, time, 2.6, 0.32).lag;
+        const lagYaw = springFollow(yawAt, time, 2.2, 0.38).lag;
+        const lagEmphasis = springFollow(tt => 0.16 * emphasisAt(tt), time, 3.0, 0.35).lag;
+        const emphasis = active ? emphasisAt(time) : 0;
+        const listening = talking && beat.speaker && beat.speaker !== id;
+        const listenerCue = listening ? onset(speakerEnergyAt, time - 0.22) : 0;
+        const skewerLocked = set === 'campfire' && actor.roastingStick?.visible && !humanRig;
+        const crouchNow = crouch * anticipationAt(time);
+        if (crouchNow > 0) actor.parent.position.y -= crouchNow;
+
+        // Gaze: saccades, a bias toward whoever is talking, and look-ups
+        // when thinking or rolling the eyes.
+        const gaze = saccadeGaze(t, actorSeed);
+        const gazeScale = active ? 0.5 : 0.8;
+        let gazeX = gaze.x * gazeScale;
+        let gazeY = gaze.y * gazeScale;
+        if (listening && actors[beat.speaker]) {
+          const toward = Math.sign(actors[beat.speaker].parent.position.x - actor.parent.position.x);
+          gazeX = THREE.MathUtils.lerp(gazeX, 0.7 * toward, 0.65);
+        }
+        if (mine && (beat.action === 'think' || beat.action === 'eyeroll')) {
+          gazeY = THREE.MathUtils.lerp(gazeY, 1, gesture);
+          gazeX = THREE.MathUtils.lerp(gazeX, beat.action === 'think' ? 0.6 : 0, gesture);
+        }
+        const eyeReach = humanRig ? [0.024, 0.014] : [0.016, 0.011];
+        actor.eyes.forEach((eye, index) => {
+          const base = actor.eyeBase?.[index];
+          if (!base) return;
+          eye.position.x = base.x + eyeReach[0] * gazeX;
+          eye.position.y = base.y + (skewerLocked ? 0 : eyeReach[1] * gazeY);
+        });
+
+        // Follow-through on head turns and landings, emphasis nods on
+        // stressed syllables, and small listener nods.
+        if (!skewerLocked && !spinning) actor.head.rotation.y += 0.55 * lagYaw;
+        // The Campfire skewer grip is calibrated against the eye line, so a
+        // mascot holding it keeps its original pitch and eye height.
+        if (!skewerLocked) {
+          actor.head.rotation.x += 0.16 * emphasis + 0.6 * lagEmphasis + 0.07 * listenerCue;
+        }
+        if (humanRig) actor.head.rotation.x -= clamp(0.9 * lagLift, -0.08, 0.08);
+
+        if (humanRig) {
+          const quirk = 0.5 + 0.5 * Math.sin(actorSeed * 3.7);
+          actor.brows[0].position.y += 0.034 * emphasis * (0.7 + 0.6 * quirk)
+            + 0.016 * listenerCue + 0.008 * gazeY;
+          actor.brows[1].position.y += 0.034 * emphasis * (1.3 - 0.6 * quirk)
+            + 0.016 * listenerCue + 0.008 * gazeY;
+          if (mine && beat.action === 'think') {
+            actor.brows[0].rotation.z -= 0.12 * gesture;
+            actor.brows[1].rotation.z += 0.04 * gesture;
+          }
+          // Mouth shape: wider on rising sounds, rounder on falling ones.
+          const slope = myEnergyAt(time + 1 / 30) - myEnergyAt(time - 1 / 30);
+          actor.mouth.scale.x = 1 + clamp(2.2 * slope, -0.22, 0.18) + (mood === 'happy' ? 0.12 : 0);
+          // Slow weight shifts so a standing body is never perfectly still.
+          if (actor.waist) actor.waist.rotation.z += 0.012 * smoothNoise(t * 0.35, actorSeed);
+          if (actor.upperBody) actor.upperBody.rotation.y += 0.02 * smoothNoise(t * 0.27, actorSeed + 3);
+          // Loose hair and the hood lag behind head and body motion.
+          if (actor.looseHair) {
+            actor.looseHair.rotation.set(clamp(-1.8 * lagLift - 0.5 * lagEmphasis, -0.06, 0.06),
+              0, clamp(-0.45 * lagYaw, -0.05, 0.05));
+          }
+          if (actor.hood) {
+            actor.hood.rotation.x = clamp(1.6 * lagLift, -0.12, 0.12);
+            actor.hood.position.y = actor.hoodBase.y + clamp(0.5 * lagLift, -0.03, 0.03);
+          }
+        } else {
+          // Antenna: a springy stalk that whips with turns, hops and speech.
+          if (actor.antenna) {
+            const talkBob = springFollow(tt => 0.06 * myEnergyAt(tt), time, 3.2, 0.3).lag;
+            actor.antenna.rotation.x = clamp(-2.4 * lagLift + 3.0 * talkBob - 1.2 * lagEmphasis
+              + 0.035 * smoothNoise(t * 0.9, actorSeed), -0.35, 0.35);
+            actor.antenna.rotation.z = clamp(1.4 * lagYaw
+              + 0.03 * smoothNoise(t * 0.8, actorSeed + 7), -0.35, 0.35);
+          }
+          // Squash and stretch on hops, landings and crouches. Feet stay on
+          // the floor. Campfire keeps the calibrated skewer pose instead.
+          if (set !== 'campfire' && actor.baseScale) {
+            const velocity = (liftAt(time + 1 / 60) - liftAt(time - 1 / 60)) * 30;
+            const stretch = clamp(0.10 * velocity - 1.4 * lagLift - 0.6 * crouchNow, -0.08, 0.08);
+            const { x, y, z } = actor.baseScale;
+            actor.head.scale.set(x * (1 - 0.5 * stretch), y * (1 + stretch), z * (1 - 0.5 * stretch));
+            actor.head.position.y += actor.footDepth * y * stretch;
+          }
+        }
+
+        // Arm gestures carry weight: a small wind-up, a lag on the way up
+        // and an overshoot that settles after the action.
+        const armReach = { point: -1.5, wave: -2.2, celebrate: -2.65 }[beat.action];
+        if (mine && armReach && !(set === 'campfire' && !humanRig)) {
+          const lagArm = springFollow(envelopeAt, time, 2.0, 0.42).lag;
+          const delta = 0.4 * armReach * lagArm - 0.06 * armReach * anticipationAt(time);
+          const armIndices = beat.action === 'celebrate' ? freeArmIndices
+            : actionArmIndex >= 0 ? [actionArmIndex] : [];
+          for (const armIndex of armIndices) actor.arms[armIndex].rotation.x += delta;
+        }
       }
       if (!humanRig && actor.bodyPivot) {
         actor.bodyPivot.position.set(0, 0, 0);

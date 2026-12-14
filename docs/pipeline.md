@@ -108,6 +108,16 @@ Plain-text scripts use the calibrated night skyline for desk scenes and keep cap
 
 For a custom mascot with plain text, add `--mascot path/to/character.mascot.json` to the build, preview, or render command. Chat-script reels use Claude, the four-legged red cube in `ember.mascot.json`, by default; the asset filename stays unchanged so existing references continue to work. An attached mascot export replaces that default and its design should stay unchanged across scenes.
 
+## Natural acting and physics
+
+`naturalism.js` adds a layer of natural acting and secondary physics on top of every action. It is on by default; set `"naturalMotion": false` in an episode to see the plain rig.
+
+- **Faces:** irregular blinks with eased eyelids (plus a blink as an action starts), saccadic eye darts, listeners looking toward whoever is talking, eyes up for `think` and `eyeroll`, brows that lift on stressed syllables with a small per-character asymmetry, and a mouth that widens on rising sounds and rounds on falling ones.
+- **Bodies:** emphasis nods on stressed words, small listener nods a beat after the speaker's emphasis, slow weight shifts, a wind-up before `hop`, `celebrate`, `point` and `wave`, and arm gestures that lag on the way up and overshoot before settling.
+- **Physics:** mascots squash and stretch on hops and landings with their feet kept on the floor, the bulb antenna flexes like a spring, human loose hair and hoods lag behind head and body motion, and hanging set pieces (pendant lamps, the living-room lamp, the gym punching bag) swing like pendulums while plants sway.
+
+Every effect is a pure function of time. Springs are evaluated by convolving a driver signal with a damped-spring impulse response, so seeking to any frame gives the same pose as playing through. Campfire keeps its calibrated skewer pose: there is no mascot squash, yaw follow-through or arm overshoot while the skewer is held.
+
 ## Character reference library
 
 `characters/catalog.json` indexes 48 human outfit references across 12 roles and 16 alternate mascot colorways across four types. Each reference is a portable JSON file under `characters/people/` or `characters/mascots/`. Episode JSON can reference either rig in `cast`, for example `{"reference": "../characters/people/mom/mustard-cardigan.human.json"}` or `{"reference": "../characters/mascots/tall-robot/silver.mascot.json"}`. Human files use `voxel-human-v1`; mascot files retain `voxel-mascot-v1`. Claude in `ember.mascot.json` remains the default. Open `characters/showcase.html` from the local server with `?kind=human&batch=0`, `batch=1`, or `batch=2` for still-only character previews; use `?kind=mascot` for the mascot sheet.
