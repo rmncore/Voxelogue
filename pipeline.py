@@ -24,6 +24,13 @@ CAPTION_PRESET_BY_ID = {preset["id"]: preset for preset in CAPTION_PRESET_CATALO
 CAPTION_PRESET_ROLES = ("in", "out", "loop")
 HF = "hyperframes@0.9.23"
 SHOTS = {"human", "mascot", "two", "wide", "phone"}
+# Car-only framings. "driver" and "passenger" are the seat close-ups; "road"
+# looks forward through the windshield from the back seat; "backseat" looks
+# back at the empty rear bench; "clock" and "footwell" are dashboard and floor
+# inserts; "black" is an empty frame for end cards and hard cuts.
+CAR_SHOTS = {"driver", "passenger", "road", "backseat", "clock", "footwell", "black"}
+CAR_SEATS = ("driver", "passenger")
+SHOTS |= CAR_SHOTS
 CAMERA_STYLES = {"static", "push", "crash", "whip", "high", "low", "dutch", "track", "top", "ots"}
 DIRECT_SHOT_CAMERAS = {"push", "crash", "whip", "high", "low", "dutch", "ots", "track", "top"}
 ACTIONS = {"nod", "tilt", "raise", "glance", "react", "shake", "hop", "spin",
@@ -35,6 +42,7 @@ QUICK_PLACE_SETS = {
     "wedding-hall", "garage-startup", "classroom", "clinic", "corner-cafe",
 }
 SETS |= QUICK_PLACE_SETS
+SETS.add("car")
 SET_LIGHTS = {
     "desk": {"night", "day"},
     "cafe": {"day", "golden-hour", "night"},
@@ -44,6 +52,7 @@ SET_LIGHTS = {
     "gym": {"night", "day"},
     "shop": {"day", "night"},
     **{name: {"day", "night"} for name in QUICK_PLACE_SETS},
+    "car": {"night"},
 }
 ACTION_REVIEW_PHASES = {
     "nod": (0.25, 0.375, 0.625, 0.75),
@@ -127,16 +136,31 @@ def validate(episode):
                 "soundscape.additionalSfx must be a list or false")
     require(type(episode["seed"]) is int, "Seed must be an integer")
     cast = episode["cast"]
-    require(sorted(spec["rig"] for spec in cast.values()) == ["human", "mascot"],
-            "Supply one human and one mascot")
+    require(all(spec.get("rig") in {"human", "mascot", "voice"} for spec in cast.values()),
+            "Each cast member needs a human, mascot, or voice rig")
+    on_screen = sorted(spec["rig"] for spec in cast.values() if spec["rig"] != "voice")
     require(isinstance(episode["beats"], list) and episode["beats"], "Supply at least one beat")
+    beat_sets = {beat.get("set", episode["set"]) for beat in episode["beats"]}
+    if on_screen == ["human", "human"]:
+        # Two people share a scene only in the car, where each has a seat.
+        require(beat_sets == {"car"}, "Two humans in one episode are supported in the car set only")
+        seats = sorted(spec.get("seat") for spec in cast.values() if spec["rig"] == "human")
+        require(seats == sorted(CAR_SEATS), "Give the two humans seat driver and seat passenger")
+    else:
+        require(on_screen == ["human", "mascot"],
+                "Supply one human and one mascot, or two humans in the car set")
+    if "car" in beat_sets:
+        require(beat_sets == {"car"}, "The car set cannot be mixed with other sets yet")
+    if "clock" in episode:
+        require(isinstance(episode["clock"], str) and 0 < len(episode["clock"]) <= 8,
+                "clock must be a short display string such as 3:07")
     for index, beat in enumerate(episode["beats"], 1):
         label = f"Beat {index}"
         if "captionPresets" in beat:
             validate_caption_presets(beat["captionPresets"], f"{label}.captionPresets")
         beat_set = beat.get("set", episode["set"])
         require(beat_set in SETS, f"{label}: unknown set")
-        mascot = next(spec for spec in cast.values() if spec["rig"] == "mascot")
+        mascot = next((spec for spec in cast.values() if spec["rig"] == "mascot"), {})
         holding = mascot.get("holding", "none")
         if "boxPlacement" in beat:
             require(beat_set == "campfire" and holding == "box" and beat["boxPlacement"] == "ground",
@@ -148,6 +172,35 @@ def validate(episode):
             require(beat_light in SET_LIGHTS.get(beat_set, set()),
                     f"{label}: light must match the selected set")
         require(beat["shot"] in SHOTS, f"{label}: unknown shot")
+        car_beat = beat_set == "car"
+        for selection in (beat, *(beat.get("cuts", []) if isinstance(beat.get("cuts", []), list) else [])):
+            shot_name = selection.get("shot") if isinstance(selection, dict) else None
+            if shot_name in CAR_SHOTS:
+                require(car_beat, f"{label}: the {shot_name} shot needs the car set")
+            if car_beat and shot_name in {"human", "mascot", "phone"}:
+                require(False, f"{label}: use driver, passenger, two, wide, road, backseat, clock, footwell, or black in the car")
+            if car_beat and selection.get("camera") == "ots":
+                require(False, f"{label}: over-the-shoulder is not staged for the car yet")
+        if "clock" in beat:
+            clock = beat["clock"]
+            require(car_beat and (isinstance(clock, str) and 0 < len(clock) <= 8
+                    or isinstance(clock, dict) and all(isinstance(clock.get(key), str)
+                                                       and 0 < len(clock[key]) <= 8 for key in ("from", "to"))
+                    and type(clock.get("at")) in (int, float) and 0 <= clock["at"] <= 30),
+                    f"{label}: clock needs the car set and a display string, or from, to, and at")
+        if "sign" in beat:
+            sign = beat["sign"]
+            require(car_beat and isinstance(sign, dict)
+                    and type(sign.get("at", 0)) in (int, float) and 0 <= sign.get("at", 0) <= 30
+                    and isinstance(sign.get("text", "MILE 9"), str) and 0 < len(sign.get("text", "MILE 9")) <= 12,
+                    f"{label}: sign needs the car set, an optional at offset, and short text")
+        if "card" in beat:
+            card = beat["card"]
+            require(isinstance(card, dict) and isinstance(card.get("title"), str)
+                    and 0 < len(card["title"].strip()) <= 40
+                    and isinstance(card.get("subtitle", ""), str) and len(card.get("subtitle", "")) <= 40
+                    and type(card.get("at", 0)) in (int, float) and 0 <= card.get("at", 0) <= 30,
+                    f"{label}: card needs a short title, an optional subtitle, and an optional offset")
         require(beat.get("camera", "static") in CAMERA_STYLES, f"{label}: unknown camera style")
         speaker = beat.get("speaker")
         text = beat.get("text", "")
@@ -183,6 +236,10 @@ def validate(episode):
             if beat["action"] == "spin" and beat_set == "campfire" and action_spec["rig"] == "mascot":
                 require(False,
                         f"{label}: Campfire mascot spin sweeps the fire-side grip across the face; use a head/body action or assign the spin to the human")
+            require(action_spec["rig"] != "voice", f"{label}: an off-screen voice cannot act")
+            if beat_set == "car":
+                require(beat["action"] not in {"spin", "hop", "celebrate", "sip", "lean", "slump", "type"},
+                        f"{label}: {beat['action']} does not fit a seated car pose; use a head or hand action")
             if beat["action"] == "sip" and action_spec["rig"] == "mascot":
                 require(holding != "box", f"{label}: both mascot hands are occupied by the box; choose another action")
                 if beat_set == "campfire":
@@ -346,9 +403,16 @@ def script_episode(source, content):
 def normalize_shots(episode):
     """Translate Voxel Video Generation Library shot cards into concrete camera and subject presets."""
     for beat in episode["beats"]:
-        speaker_rig = episode["cast"].get(beat.get("speaker"), {}).get("rig")
+        speaker_spec = episode["cast"].get(beat.get("speaker"), {})
+        speaker_rig = speaker_spec.get("rig")
         subject = speaker_rig if speaker_rig in {"human", "mascot"} else "human"
         listener = "mascot" if subject == "human" else "human"
+        if beat.get("set", episode.get("set")) == "car":
+            # Car close-ups frame a seat. An off-screen voice has no seat, so
+            # its close-up falls on the driver, who reacts to it.
+            seat = speaker_spec.get("seat") if speaker_rig == "human" else None
+            subject = seat if seat in CAR_SEATS else "driver"
+            listener = "passenger" if subject == "driver" else "driver"
         selections = [beat, *(beat.get("cuts", []) if isinstance(beat.get("cuts", []), list) else [])]
         for selection in selections:
             if not isinstance(selection, dict) or not isinstance(selection.get("shot"), str):
@@ -369,6 +433,8 @@ def normalize_shots(episode):
                         label = detail.strip() if isinstance(detail, str) else "Key detail"
                         copy = beat.get("text", "").strip() or label
                         beat["phone"] = {"title": label[:70], "items": [copy[:48]]}
+            elif preset in {"human", "mascot"} and beat.get("set", episode.get("set")) == "car":
+                selection["shot"] = subject if preset == "human" else preset
             elif preset in DIRECT_SHOT_CAMERAS:
                 selection["shot"] = "wide" if preset in {"track", "top"} else subject
                 if "camera" not in selection:
@@ -417,6 +483,11 @@ def build(source, silent, mascot_reference=None, voice_provider="auto", no_sound
         if "reference" not in spec:
             continue
         episode["cast"][actor_id] = load_character_reference(source, actor_id, spec)
+    humans = [spec for spec in episode["cast"].values() if spec.get("rig") == "human"]
+    if len(humans) == 2:
+        # Default seating follows cast order: first human drives.
+        for spec, seat in zip(humans, CAR_SEATS):
+            spec.setdefault("seat", seat)
     normalize_shots(episode)
     validate(episode)
     output = ROOT / "build" / source.stem
@@ -431,7 +502,7 @@ def build(source, silent, mascot_reference=None, voice_provider="auto", no_sound
     audio_engine = AudioEngine(ROOT, source, output, voice_provider, no_soundscape)
     files = audio_engine.voice_files(episode, source, silent)
     timing_files = audio_engine.timing_voice_files(episode, source) if silent else files
-    timeline, audio, text_clips, offers = [], [], [], []
+    timeline, audio, text_clips, offers, cards = [], [], [], [], []
     caption_mode = episode.get("captionMode", "phrase")
     last_caption_index = next((index for index in range(len(episode["beats"]) - 1, -1, -1)
                                if episode["beats"][index].get("text", "").strip()), None)
@@ -493,6 +564,16 @@ def build(source, silent, mascot_reference=None, voice_provider="auto", no_sound
                 f'data-duration="{duration - offset:.6f}" data-track-index="3">'
                 f'<span>{heading}</span><strong>{discount}</strong>'
                 f'<span class="offer-button">{button}</span></aside>')
+        if "card" in beat:
+            card = beat["card"]
+            offset = card.get("at", 0)
+            require(offset < duration, f"Beat {index + 1}: card starts after the beat ends")
+            subtitle = html.escape(card.get("subtitle", ""))
+            cards.append(
+                f'<aside id="card-{index}" class="clip end-card" data-start="{start + offset:.6f}" '
+                f'data-duration="{duration - offset:.6f}" data-track-index="4">'
+                f'<strong>{html.escape(card["title"])}</strong>'
+                + (f'<span>{subtitle}</span>' if subtitle else '') + '</aside>')
         if text:
             chunks = beat.get("captionChunks") or captions(text, caption_mode)
             caption_time = duration if caption_mode == "beat" else speech
@@ -556,6 +637,11 @@ def build(source, silent, mascot_reference=None, voice_provider="auto", no_sound
   .offer span, .offer strong {{ display: block; }}
   .offer strong {{ font-size: 76px; margin: 5px 0 14px; }}
   .offer-button {{ padding: 12px; border-radius: 13px; background: #5633a2; color: #fff; }}
+  .end-card {{ position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 28px; color: #f4f1ea; text-align: center;
+    font-family: sans-serif; letter-spacing: 0.06em; }}
+  .end-card strong {{ font: 800 70px/1.1 sans-serif; max-width: 92%; white-space: nowrap; }}
+  .end-card span {{ font: 500 40px/1.2 sans-serif; opacity: 0.72; }}
   .caption-word {{ display: inline-block; background: none; padding: 0; white-space: pre; transform-origin: center center; }}
 </style>
 <script src="./vendor/gsap.min.js"></script>
@@ -566,6 +652,7 @@ def build(source, silent, mascot_reference=None, voice_provider="auto", no_sound
   <canvas id="world" data-layout-allow-overflow></canvas>
   {"".join(text_clips)}
   {"".join(offers)}
+  {"".join(cards)}
   {"".join(audio)}
 </div>
 <script id="episode" type="application/json">{content}</script>

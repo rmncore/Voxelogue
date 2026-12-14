@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Dev",
+    "description": "Dev \u00b7 MILE 9, the real Dev (Part 9 prequel and the roadside walker). Same as dev-copy.human.json but with white sneakers.",
+    "skin": "#B57A55",
+    "hair": "#1E1512",
+    "hairStyle": "curls",
+    "color": "#3E6B45",
+    "cuff": "#2B4A30",
+    "pants": "#2E3440",
+    "shoes": "#ECEAE6",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "rolled",
+      "pattern": "plaid",
+      "patternColor": "#1C2B1F",
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}

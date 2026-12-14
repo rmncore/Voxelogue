@@ -1,0 +1,24 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Dev",
+    "description": "Dev · MILE 9 passenger, Milo's best friend. Green flannel, curly dark hair, dark jeans. This is the passenger copy: black sneakers (the real Dev wears white).",
+    "skin": "#B57A55",
+    "hair": "#1E1512",
+    "hairStyle": "curls",
+    "color": "#3E6B45",
+    "cuff": "#2B4A30",
+    "pants": "#2E3440",
+    "shoes": "#141417",
+    "outfit": {
+      "shirtStyle": "button-down",
+      "sleeveStyle": "rolled",
+      "pattern": "plaid",
+      "patternColor": "#1C2B1F",
+      "outerwear": null,
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}
