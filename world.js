@@ -722,7 +722,12 @@ export function human(root, spec) {
   const outerCloth = outerwear ? material(outerwear.color ?? spec.color ?? '#3648ff') : null;
   const trim = material(outerwear?.trim ?? spec.cuff ?? '#3045d9');
   const dark = unlit(0x160e10);
-  const torso = box(parent, cloth.clone(), 0, 1.28, 0, bodyWidth, 0.78, 0.47);
+  // A pullover (hoodie, sweater, hi-vis or rain jacket) covers the whole torso,
+  // so tint the torso itself in the garment colour. Otherwise the shirt shows
+  // as pale strips at the sides of the narrower front panel.
+  const pulloverStyles = ['sweater', 'hoodie', 'hi-vis-jacket', 'rain-jacket'];
+  const pullover = Boolean(outerwear) && pulloverStyles.includes(outerwear.style ?? 'jacket');
+  const torso = box(parent, (pullover ? outerCloth : cloth).clone(), 0, 1.28, 0, bodyWidth, 0.78, 0.47);
   const vertices = torso.geometry.getAttribute('position');
   const tint = [];
   for (let i = 0; i < vertices.count; i++) {
@@ -747,7 +752,7 @@ export function human(root, spec) {
   // This keeps the waist seam and shared torso/pelvis width unchanged.
   if (outerwear) {
     const style = outerwear.style ?? 'jacket';
-    const fullFront = ['sweater', 'hoodie', 'hi-vis-jacket', 'rain-jacket'].includes(style);
+    const fullFront = pullover;
     if (fullFront) {
       box(parent, outerCloth, 0, 1.28, 0.264, 0.79, 0.72, 0.038);
     } else {
@@ -795,8 +800,10 @@ export function human(root, spec) {
   if (!outerwear && ['button-down', 'blouse', 'polo', 'shirt'].includes(outfit.shirtStyle)) {
     for (const y of [1.44, 1.29, 1.14]) box(parent, trim, 0, y, 0.249, 0.035, 0.035, 0.018);
   }
-  const collarColor = outerwear ? cloth : trim;
-  box(parent, material('#f2e2e6'), 0, 1.55, 0.241, 0.26, 0.19, 0.015);
+  // The neckline follows the outermost garment, and the throat patch uses the
+  // skin tone, so no fixed off-white block pops out under the chin.
+  const collarColor = pullover ? outerCloth : outerwear ? cloth : trim;
+  box(parent, skin, 0, 1.55, 0.241, 0.26, 0.19, 0.015);
   const collar = mesh(parent, new THREE.CylinderGeometry(0.32, 0.42, 0.19, 7), collarColor,
     0, 1.715, 0.03);
   collar.rotation.y = 0.12;
