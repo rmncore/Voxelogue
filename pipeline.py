@@ -498,6 +498,7 @@ def build(source, silent, mascot_reference=None, voice_provider="auto", no_sound
         shutil.copyfile(ROOT / "node_modules" / "three" / "build" / name, assets / name)
     shutil.copyfile(ROOT / "node_modules" / "gsap" / "dist" / "gsap.min.js", assets / "gsap.min.js")
     shutil.copyfile(ROOT / "world.js", output / "world.js")
+    shutil.copyfile(ROOT / "naturalism.js", output / "naturalism.js")
     shutil.copyfile(ROOT / "playback.js", output / "playback.js")
     audio_engine = AudioEngine(ROOT, source, output, voice_provider, no_soundscape)
     files = audio_engine.voice_files(episode, source, silent)
