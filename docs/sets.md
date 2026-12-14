@@ -67,3 +67,14 @@ Earlier Campfire grip correction checkpoint, 2026-11-10: that version centered t
 
 
 Latest Campfire hand-position correction, 2026-11-10: Claude's fire-side arm now uses his normal lateral height (`-0.12`), with the grip centered on the side block and away from the front-face/mouth plane; the red cube and four legs are unchanged. The still-only check passed 111 layout samples, 35 craft samples, and 5 overlap samples with zero lint/runtime/layout/craft findings and 4/4 contrast checks. All 79 saved stills were reviewed; no MP4 was rendered.
+
+## Car (night)
+
+`car` is an original voxel car interior for night-drive stories, with one light mode, `night`: a cold 3 AM look with faint moonlight, a blue dashboard glow, and headlights on a forest road. The car stays still while the road, trees, and lane lines scroll past, and the camera carries a small road vibration.
+
+- **Cast:** two humans with `"seat": "driver"` and `"seat": "passenger"` (the first human drives if seats are omitted), plus any number of off-screen `"rig": "voice"` cast members. A voice speaks its lines with its own `voiceId` but has no body, which suits a whisper from the empty back seat. The car can't be mixed with other sets in one episode yet.
+- **Shots:** `driver` and `passenger` close-ups, `two` (both through the windshield), `wide` (outside, in front of the hood), `road` (from the back seat, looking ahead), `backseat` (the empty rear bench), `clock` (dashboard clock insert), `footwell` (the passenger's shoes), and `black` (an empty frame). `cu` and `react` map to the speaker's and listener's seats. Over-the-shoulder isn't staged in the car.
+- **Inserts:** a beat's `clock` is a display string such as `"3:07"`, or `{"from": "3:07", "to": "3:06", "at": 1.4}` to flip mid-beat. It carries over to later beats, and the episode's `clock` sets the starting time. A beat's `sign` (`{"at": 0.2, "text": "MILE 9"}`) sends a green road sign past on the right shoulder.
+- **Acting:** the driver keeps both hands on the wheel unless a gesture needs one, and the passenger rests both forearms in their lap. Standing or full-body moves (`spin`, `hop`, `celebrate`, `sip`, `lean`, `slump`, `type`) are rejected in the car.
+
+`examples/episodes/mile9/` holds MILE 9 Part 1, with Milo driving and Dev in the passenger seat.

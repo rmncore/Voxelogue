@@ -71,6 +71,7 @@ AMBIENCE_PROMPTS = {
     "garage-startup": "Garage workspace ambience with a low ventilation fan, light tool handling, and a distant machine hum, no voices, no music.",
     "classroom": "Empty classroom ambience with quiet ventilation, a distant clock tick, and faint chalk movement, no voices, no music.",
     "clinic": "Quiet clinic room tone with soft HVAC and one faint medical monitor beep in the distance, no voices, no music.",
+    "car": "Inside a moving car at night on an empty forest road: steady low engine hum, soft tire rumble on asphalt, faint wind past the windows, no music, no voices.",
     "corner-cafe": "Cozy corner cafe ambience with a faint espresso steam hiss, a soft cup set-down, and distant street hush, no voices, no music.",
 }
 ACTION_PROMPTS = {
@@ -151,7 +152,11 @@ def _sha(value):
 
 
 # The only ElevenLabs key name the pipeline reads.
-API_KEY_NAMES = ("ELEVENLABS_API_KEY_2",)
+# ELEVENLABS_API_KEY_2 is the primary key. ELEVENLABS_API_KEY_3 is an optional
+# backup that takes over when the primary account runs out of credits.
+API_KEY_NAMES = ("ELEVENLABS_API_KEY_2", "ELEVENLABS_API_KEY_3")
+QUOTA_MARKERS = ("quota_exceeded", "quota exceeded", "insufficient credits",
+                 "credits remaining", "exceeds your quota")
 
 
 def _read_env(path):
@@ -162,7 +167,7 @@ def _read_env(path):
         return {}
     found = {}
     for line in lines:
-        match = re.match(r"^\s*(ELEVENLABS_API_KEY_2)\s*=\s*(.*?)\s*$", line)
+        match = re.match(r"^\s*(ELEVENLABS_API_KEY_[23])\s*=\s*(.*?)\s*$", line)
         if not match:
             continue
         value = match.group(2)
@@ -196,28 +201,40 @@ def _windows_user_key(name):
     return None
 
 
-def _find_key(source, root):
-    for name in API_KEY_NAMES:
-        value = os.environ.get(name, "").strip()
-        if value:
-            return value
+def _find_key_named(name, directories):
+    value = os.environ.get(name, "").strip()
+    if value:
+        return value
     # Windows user variables are saved outside the process environment. Codex
     # can keep running after a key is added, so check that private store too.
-    for name in API_KEY_NAMES:
-        value = _windows_user_key(name)
-        if value:
-            return value
+    value = _windows_user_key(name)
+    if value:
+        return value
+    for directory in directories:
+        values = _read_env(directory / ".env")
+        if values.get(name):
+            return values[name]
+    return None
+
+
+def _find_keys(source, root):
+    """Return the configured keys in priority order, without duplicates."""
     directories = []
     for start in (source.parent, root):
         for directory in (start, *start.parents):
             if directory not in directories:
                 directories.append(directory)
-    for directory in directories:
-        values = _read_env(directory / ".env")
-        for name in API_KEY_NAMES:
-            if values.get(name):
-                return values[name]
-    return None
+    keys = []
+    for name in API_KEY_NAMES:
+        value = _find_key_named(name, directories)
+        if value and value not in keys:
+            keys.append(value)
+    return keys
+
+
+def _find_key(source, root):
+    keys = _find_keys(source, root)
+    return keys[0] if keys else None
 
 
 def _within(value, low, high, label):
@@ -299,7 +316,8 @@ class AudioEngine:
         self.cache = self.output.parent / ".audio-cache"
         self.voice_provider_request = voice_provider
         self.no_soundscape = no_soundscape
-        self.api_key = _find_key(self.source, self.root)
+        self.api_keys = _find_keys(self.source, self.root)
+        self.api_key = self.api_keys[0] if self.api_keys else None
         self.sfx_library = self.root / "assets" / "sfx"
         self.voice_provider = None
         self.voices_cache = None
@@ -308,6 +326,23 @@ class AudioEngine:
         self.manifest = {"voices": [], "music": None, "ambience": [], "sfx": [], "warnings": []}
 
     def _request(self, method, url, payload=None, timeout=180, binary=False):
+        while True:
+            try:
+                return self._request_once(method, url, payload, timeout, binary)
+            except AudioPipelineError as error:
+                message = str(error).lower()
+                if not any(marker in message for marker in QUOTA_MARKERS):
+                    raise
+                index = self.api_keys.index(self.api_key) if self.api_key in self.api_keys else -1
+                if index + 1 >= len(self.api_keys):
+                    raise
+                # Out of credits on this account: continue on the backup key.
+                self.api_key = self.api_keys[index + 1]
+                self.voices_cache = None
+                self.warnings.append("The primary ElevenLabs key ran out of credits; switched to the backup key (ELEVENLABS_API_KEY_3).")
+                print("Audio pipeline: primary ElevenLabs key is out of credits; using the backup key", flush=True)
+
+    def _request_once(self, method, url, payload=None, timeout=180, binary=False):
         body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
         headers = {"xi-api-key": self.api_key}
         if body is not None:
@@ -326,8 +361,8 @@ class AudioEngine:
                     body_text = str(details["detail"].get("message", details["detail"]))
             except (ValueError, AttributeError):
                 pass
-            if self.api_key:
-                body_text = body_text.replace(self.api_key, "[redacted]")
+            for key in self.api_keys:
+                body_text = body_text.replace(key, "[redacted]")
             body_text = re.sub(r"\s+", " ", body_text).strip()[:360]
             raise AudioPipelineError(f"ElevenLabs returned HTTP {error.code}: {body_text or error.reason}") from None
         except (URLError, TimeoutError, OSError) as error:

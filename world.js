@@ -722,7 +722,12 @@ export function human(root, spec) {
   const outerCloth = outerwear ? material(outerwear.color ?? spec.color ?? '#3648ff') : null;
   const trim = material(outerwear?.trim ?? spec.cuff ?? '#3045d9');
   const dark = unlit(0x160e10);
-  const torso = box(parent, cloth.clone(), 0, 1.28, 0, bodyWidth, 0.78, 0.47);
+  // A pullover (hoodie, sweater, hi-vis or rain jacket) covers the whole torso,
+  // so tint the torso itself in the garment colour. Otherwise the shirt shows
+  // as pale strips at the sides of the narrower front panel.
+  const pulloverStyles = ['sweater', 'hoodie', 'hi-vis-jacket', 'rain-jacket'];
+  const pullover = Boolean(outerwear) && pulloverStyles.includes(outerwear.style ?? 'jacket');
+  const torso = box(parent, (pullover ? outerCloth : cloth).clone(), 0, 1.28, 0, bodyWidth, 0.78, 0.47);
   const vertices = torso.geometry.getAttribute('position');
   const tint = [];
   for (let i = 0; i < vertices.count; i++) {
@@ -747,7 +752,7 @@ export function human(root, spec) {
   // This keeps the waist seam and shared torso/pelvis width unchanged.
   if (outerwear) {
     const style = outerwear.style ?? 'jacket';
-    const fullFront = ['sweater', 'hoodie', 'hi-vis-jacket', 'rain-jacket'].includes(style);
+    const fullFront = pullover;
     if (fullFront) {
       box(parent, outerCloth, 0, 1.28, 0.264, 0.79, 0.72, 0.038);
     } else {
@@ -795,8 +800,10 @@ export function human(root, spec) {
   if (!outerwear && ['button-down', 'blouse', 'polo', 'shirt'].includes(outfit.shirtStyle)) {
     for (const y of [1.44, 1.29, 1.14]) box(parent, trim, 0, y, 0.249, 0.035, 0.035, 0.018);
   }
-  const collarColor = outerwear ? cloth : trim;
-  box(parent, material('#f2e2e6'), 0, 1.55, 0.241, 0.26, 0.19, 0.015);
+  // The neckline follows the outermost garment, and the throat patch uses the
+  // skin tone, so no fixed off-white block pops out under the chin.
+  const collarColor = pullover ? outerCloth : outerwear ? cloth : trim;
+  box(parent, skin, 0, 1.55, 0.241, 0.26, 0.19, 0.015);
   const collar = mesh(parent, new THREE.CylinderGeometry(0.32, 0.42, 0.19, 7), collarColor,
     0, 1.715, 0.03);
   collar.rotation.y = 0.12;
@@ -2266,6 +2273,278 @@ const cafeCameras = {
   mascot: { ...floorSetCameras.mascot, at: [-0.32, 1.87, 4.55], look: [-0.32, 1.28, 0.2] },
 };
 
+// ---------------------------------------------------------------------------
+// Car interior at night. The car stays at the origin facing +z; the road,
+// trees, and road signs scroll toward -z to show motion. Two humans sit in the
+// front seats (driver at +x, which is screen-left from the back seat), and the
+// rear bench stays empty.
+const CAR_SEAT_X = { driver: 0.78, passenger: -0.78 };
+const CAR_SPEED = 11;
+const CAR_WHEEL_ARM_PITCH = -0.62;
+const CAR_WHEEL_ARM_SPREAD = -0.40;
+const CAR_WHEEL_ELBOW_PITCH = -0.62;
+const CAR_LAP_ELBOW_PITCH = -0.55;
+const CAR_SCENERY_NEAR = -24;
+const CAR_SCENERY_FAR = 62;
+
+function textPanelTexture(width, height, drawPanel) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const redraw = (...args) => {
+    context.clearRect(0, 0, width, height);
+    drawPanel(context, width, height, ...args);
+    texture.needsUpdate = true;
+  };
+  return { texture, redraw };
+}
+
+function drawClockFace(context, width, height, text) {
+  context.fillStyle = '#050a0d';
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = '#7ff0ff';
+  context.shadowColor = '#43d8ff';
+  context.shadowBlur = 18;
+  context.font = '700 150px monospace';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(text, width / 2, height / 2 + 6);
+  context.shadowBlur = 0;
+  context.fillStyle = '#7ff0ff88';
+  context.font = '600 30px sans-serif';
+  context.fillText('AM', width - 46, 34);
+}
+
+function drawRoadSign(context, width, height, text) {
+  context.fillStyle = '#0d5a37';
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = '#e9efe9';
+  context.lineWidth = 12;
+  context.strokeRect(16, 16, width - 32, height - 32);
+  context.fillStyle = '#f2f5f0';
+  context.font = '800 150px sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(text, width / 2, height / 2 + 8);
+}
+
+function voxelPine(parent, random) {
+  const tree = group(parent, 0, 0, 0);
+  const trunk = material(0x2a1d16);
+  const needles = [0x0f2a1d, 0x123322, 0x0c2419][Math.floor(random() * 3)];
+  const leaf = material(needles);
+  const height = 3.4 + random() * 3.2;
+  box(tree, trunk, 0, 0.6, 0, 0.32, 1.2, 0.32);
+  for (let tier = 0; tier < 3; tier++) {
+    const size = (1.9 - tier * 0.48) * (0.8 + random() * 0.4);
+    const cone = mesh(tree, new THREE.ConeGeometry(size, height * 0.42, 4),
+      leaf, 0, 1.1 + tier * height * 0.24 + height * 0.21, 0);
+    cone.rotation.y = Math.PI / 4 + random() * 0.3;
+  }
+  return tree;
+}
+
+function carSet(scene, seed) {
+  const random = rng(seed + 9);
+  const body = material(0x1b1d24);
+  const trimDark = material(0x0e0f14);
+  const seatCloth = material(0x24252d);
+  const seatEdge = material(0x2f303a);
+  const dash = material(0x15161c);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x0a0d14, roughness: 0.15,
+    metalness: 0, transparent: true, opacity: 0.12, depthWrite: false });
+
+  // Body shell: floor, door panels, pillars, roof, hood.
+  box(scene, trimDark, 0, 0.30, -0.35, 3.4, 0.16, 4.3);
+  // Lighter floor mats so dark shoes still read as silhouettes.
+  for (const x of Object.values(CAR_SEAT_X)) box(scene, material(0x4a5060), x, 0.385, 0.55, 0.90, 0.012, 0.95);
+  box(scene, body, 0, 0.12, -0.35, 3.5, 0.24, 4.5);
+  for (const side of [-1, 1]) {
+    box(scene, body, side * 1.68, 0.95, -0.40, 0.12, 1.10, 4.20);
+    box(scene, seatEdge, side * 1.61, 1.47, -0.40, 0.04, 0.05, 4.10);
+    // A, B, and C pillars.
+    const aPillar = box(scene, body, side * 1.58, 2.28, 1.55, 0.12, 1.55, 0.14);
+    aPillar.rotation.x = -0.42;
+    box(scene, body, side * 1.66, 2.24, -0.78, 0.12, 1.55, 0.16);
+    box(scene, body, side * 1.62, 2.24, -2.42, 0.14, 1.55, 0.30);
+  }
+  box(scene, body, 0, 3.04, -0.55, 3.44, 0.10, 3.95);
+  box(scene, trimDark, 0, 2.97, -0.55, 3.20, 0.04, 3.80);
+  box(scene, body, 0, 1.18, 2.55, 3.40, 0.22, 1.85);
+  const windshield = box(scene, glass, 0, 2.30, 1.58, 3.10, 1.60, 0.02);
+  windshield.rotation.x = -0.42;
+  windshield.userData.noCastShadow = true;
+  const rearWindow = box(scene, glass, 0, 2.30, -2.55, 3.10, 1.40, 0.02);
+  rearWindow.userData.noCastShadow = true;
+
+  // Front seats; the cushions sit at the seated rig's hip height.
+  for (const x of Object.values(CAR_SEAT_X)) {
+    // The cushion stops behind the knees so the shins and shoes hang free.
+    box(scene, seatCloth, x, 0.60, -0.02, 0.98, 0.20, 0.62);
+    box(scene, seatEdge, x, 0.46, -0.02, 1.00, 0.08, 0.64);
+    box(scene, seatCloth, x, 1.30, -0.42, 0.98, 1.30, 0.20);
+    box(scene, seatEdge, x, 1.95, -0.42, 0.90, 0.06, 0.20);
+    box(scene, seatCloth, x, 2.18, -0.58, 0.48, 0.34, 0.16);
+    box(scene, trimDark, x, 1.98, -0.58, 0.06, 0.12, 0.05);
+  }
+  box(scene, trimDark, 0, 0.78, 0.25, 0.42, 0.46, 1.25);
+  box(scene, dash, 0, 1.02, 0.05, 0.36, 0.06, 0.40);
+  // Rear bench: always empty, and darker than the front.
+  const rearCloth = material(0x2c2e3a);
+  box(scene, rearCloth, 0, 0.58, -1.55, 3.10, 0.24, 0.82);
+  box(scene, rearCloth, 0, 1.36, -2.08, 3.10, 1.30, 0.22);
+  for (const x of [-0.95, 0, 0.95]) {
+    box(scene, seatEdge, x, 0.71, -1.55, 0.03, 0.02, 0.80);
+    box(scene, rearCloth, x, 2.16, -2.12, 0.46, 0.30, 0.16);
+    box(scene, trimDark, x, 1.98, -2.12, 0.05, 0.10, 0.05);
+  }
+  for (const x of [-0.48, 0.48]) box(scene, seatEdge, x, 1.36, -1.965, 0.03, 1.20, 0.02);
+  for (const x of [-0.55, 0.40]) box(scene, material(0x6c7078), x, 0.73, -1.18, 0.10, 0.05, 0.14);
+
+  // Dashboard, instrument cluster, steering wheel, center console clock.
+  box(scene, dash, 0, 1.28, 1.36, 3.30, 0.52, 0.74);
+  box(scene, dash, 0, 1.58, 1.48, 3.30, 0.12, 0.54);
+  box(scene, trimDark, CAR_SEAT_X.driver, 1.56, 1.04, 0.74, 0.18, 0.12);
+  const cluster = box(scene, unlit(0x0d3644), CAR_SEAT_X.driver, 1.40, 0.995, 0.60, 0.20, 0.01);
+  cluster.userData.noCastShadow = true;
+  for (const [x, width] of [[-0.16, 0.18], [0.14, 0.18]]) {
+    const gauge = box(scene, unlit(0x2ec9e8), CAR_SEAT_X.driver + x, 1.40, 0.988, width, 0.02, 0.004);
+    gauge.userData.noCastShadow = true;
+  }
+  const column = box(scene, trimDark, CAR_SEAT_X.driver, 1.28, 0.92, 0.12, 0.12, 0.34);
+  column.rotation.x = 0.55;
+  const wheel = group(scene, CAR_SEAT_X.driver, 1.36, 0.74);
+  wheel.rotation.x = -0.42;
+  mesh(wheel, new THREE.TorusGeometry(0.30, 0.045, 6, 18), trimDark, 0, 0, 0);
+  box(wheel, trimDark, 0, -0.06, 0, 0.56, 0.06, 0.04);
+  box(wheel, dash, 0, -0.02, 0, 0.14, 0.14, 0.07);
+  const clockPanel = textPanelTexture(512, 256, drawClockFace);
+  const clockFace = mesh(scene, new THREE.PlaneGeometry(0.42, 0.21),
+    new THREE.MeshBasicMaterial({ map: clockPanel.texture, toneMapped: false }), 0, 1.36, 0.965);
+  clockFace.rotation.y = Math.PI;
+  clockFace.rotation.x = -0.10;
+  clockFace.userData.noCastShadow = true;
+  box(scene, trimDark, 0, 1.36, 0.99, 0.50, 0.29, 0.02);
+  const mirror = group(scene, 0, 2.66, 1.32);
+  box(mirror, trimDark, 0, 0.12, 0.04, 0.04, 0.20, 0.04);
+  box(mirror, trimDark, 0, 0, 0, 0.54, 0.16, 0.06);
+  box(mirror, material(0x283040), 0, 0, -0.032, 0.48, 0.11, 0.004);
+
+  // Headlights and the cold dashboard glow are the only practicals.
+  const headlights = [];
+  for (const side of [-1, 1]) {
+    box(scene, unlit(0xdfe8ff), side * 1.15, 1.04, 3.46, 0.48, 0.16, 0.04);
+    const beam = new THREE.SpotLight(0xdfe6ff, 520, 48, 0.40, 0.5, 1.3);
+    beam.position.set(side * 1.15, 1.05, 3.5);
+    beam.target.position.set(side * 0.7, 0, 16);
+    beam.castShadow = false;
+    scene.add(beam, beam.target);
+    headlights.push(beam);
+  }
+  const dashGlow = new THREE.PointLight(0x7fb6ff, 0.75, 3.2, 2);
+  dashGlow.position.set(0, 1.70, 0.92);
+  scene.add(dashGlow);
+  const clusterGlow = new THREE.PointLight(0x6aa8f0, 0.40, 2.0, 2);
+  clusterGlow.position.set(CAR_SEAT_X.driver, 1.55, 0.90);
+  scene.add(clusterGlow);
+  // Faint spill from the dash into the passenger footwell, so the shoes read.
+  const footwellGlow = new THREE.PointLight(0x8fb4e8, 1.3, 1.8, 2);
+  footwellGlow.position.set(-0.45, 0.72, 1.0);
+  scene.add(footwellGlow);
+  // Cold moonlight through the rear window so the empty back seat reads.
+  const rearMoon = new THREE.PointLight(0x8a9ad0, 4, 3.6, 2);
+  rearMoon.position.set(0.5, 2.55, -1.15);
+  scene.add(rearMoon);
+
+  // Road, shoulders, and woods. Everything in `scenery` scrolls.
+  const asphalt = material(0x15161a);
+  const shoulder = material(0x1a1a16);
+  const forestFloor = material(0x0b120d);
+  const roadSpan = CAR_SCENERY_FAR - CAR_SCENERY_NEAR;
+  const roadCenter = (CAR_SCENERY_FAR + CAR_SCENERY_NEAR) / 2;
+  box(scene, asphalt, 1.0, -0.02, roadCenter, 7.2, 0.04, roadSpan);
+  for (const x of [-3.0, 5.0]) box(scene, shoulder, x, -0.03, roadCenter, 1.0, 0.04, roadSpan);
+  box(scene, forestFloor, 1.0, -0.05, roadCenter, 60, 0.04, roadSpan);
+  const scenery = [];
+  const lineMaterial = material(0xc9a646);
+  for (let z = CAR_SCENERY_NEAR; z < CAR_SCENERY_FAR; z += 4.5) {
+    const dashLine = box(scene, lineMaterial, 2.2, 0.005, 0, 0.14, 0.02, 1.9);
+    scenery.push({ object: dashLine, z });
+  }
+  const edgeMaterial = material(0xb9bcc2);
+  for (let z = CAR_SCENERY_NEAR; z < CAR_SCENERY_FAR; z += 3) {
+    const edge = box(scene, edgeMaterial, -2.45, 0.005, 0, 0.10, 0.02, 2.9);
+    scenery.push({ object: edge, z });
+  }
+  for (const [minX, maxX] of [[-14, -4.4], [6.3, 16]]) {
+    for (let z = CAR_SCENERY_NEAR; z < CAR_SCENERY_FAR; z += 2.4 + random() * 1.6) {
+      const tree = voxelPine(scene, random);
+      tree.position.x = minX + random() * (maxX - minX);
+      const scale = 0.85 + random() * 0.5;
+      tree.scale.setScalar(scale);
+      scenery.push({ object: tree, z: z + random() });
+    }
+  }
+  for (const { object } of scenery) {
+    object.traverse(child => { if (child.isMesh) child.userData.noCastShadow = true; });
+  }
+
+  // The road sign stands on the right shoulder and faces oncoming traffic.
+  const signPanel = textPanelTexture(512, 320, drawRoadSign);
+  const sign = group(scene, -3.1, 0, 40);
+  sign.scale.setScalar(1.45);
+  const signFace = mesh(sign, new THREE.PlaneGeometry(1.7, 1.06),
+    new THREE.MeshStandardMaterial({ map: signPanel.texture, roughness: 0.55, emissive: 0x0a1a12,
+      emissiveIntensity: 0.4 }), 0, 2.55, 0.03);
+  signFace.rotation.y = Math.PI;
+  box(sign, material(0x0b2416), 0, 2.55, 0.06, 1.74, 1.10, 0.04);
+  for (const x of [-0.55, 0.55]) box(sign, material(0x6c7076), x, 1.0, 0.09, 0.08, 2.0, 0.08);
+  sign.visible = false;
+  let signText = null;
+  let clockText = null;
+  return {
+    car: true,
+    scenery,
+    sign,
+    headlights,
+    dashGlow,
+    setSign(text) {
+      if (text !== signText) {
+        signText = text;
+        signPanel.redraw(text);
+      }
+    },
+    setClock(text) {
+      if (text !== clockText) {
+        clockText = text;
+        clockPanel.redraw(text);
+      }
+    },
+  };
+}
+
+const carCameras = {
+  driver: { at: [0.30, 2.30, 3.05], look: [0.78, 1.98, 0], fov: 47 },
+  passenger: { at: [-0.30, 2.30, 3.05], look: [-0.78, 1.98, 0], fov: 47 },
+  two: { at: [0, 2.40, 4.35], look: [0, 1.86, 0], fov: 44 },
+  wide: { at: [0.55, 2.85, 6.6], look: [0, 1.55, 0], fov: 48 },
+  road: { at: [0.0, 2.58, -2.10], look: [-0.25, 1.55, 12], fov: 54 },
+  backseat: { at: [0.0, 2.40, -0.28], look: [0.0, 1.05, -1.95], fov: 66 },
+  clock: { at: [0.04, 1.52, 0.40], look: [0, 1.36, 0.97], fov: 44 },
+  footwell: { at: [-0.30, 0.98, 1.50], look: [-0.80, 0.50, 0.45], fov: 64 },
+  black: { at: [0, 2.4, 4.35], look: [0, 1.86, 0], fov: 44 },
+};
+
+function carClockAt(entries, start, time, fallback) {
+  const entry = entries.get(start);
+  if (!entry) return fallback;
+  return time >= entry.at ? entry.to : entry.from;
+}
+
 function stagePosition(set, rig) {
   const isHuman = rig === 'human';
   if (set === 'living-room') {
@@ -2456,7 +2735,7 @@ export function createWorld(canvas, episode) {
   const layouts = new Map();
   const defaultLights = {
     campfire: 'night', cafe: 'golden-hour', desk: 'night', podcast: 'night',
-    office: 'night', gym: 'night', shop: 'day',
+    office: 'night', gym: 'night', shop: 'day', car: 'night',
     ...Object.fromEntries([...QUICK_PLACE_SET_IDS].map(name =>
       [name, name === 'bedroom' || name === 'living-room' || name === 'restaurant' ? 'night' : 'day'])),
   };
@@ -2541,6 +2820,14 @@ export function createWorld(canvas, episode) {
       fillColor: 0xe7c7a5, fill: 0.18, fillPosition: [3.2, 2.0, 2.8],
       rimColor: 0xffc38f, rim: 0.12, rimPosition: [2.3, 4, -3], exposure: 1.0,
     },
+    // Cold, nearly black 3 AM look: faint moonlight from behind the car, with
+    // the dashboard glow and headlights as the only real sources.
+    'car:night': {
+      sky: 0x3a4568, ground: 0x08090e, ambient: 0.24,
+      keyColor: 0x8d9fd4, key: 0.34, keyPosition: [-3.2, 6.0, -4.5],
+      fillColor: 0x93a6dc, fill: 0.62, fillPosition: [-1.2, 3.4, 6.0],
+      rimColor: 0x6a80c8, rim: 0.40, rimPosition: [2.4, 4.0, -4.0], exposure: 1.22,
+    },
     'podcast:night': {
       sky: 0x77709a, ground: 0x221b2b, ambient: 0.13,
       keyColor: 0xb59ad8, key: 0.40, keyPosition: [-3.5, 4.2, -2.8],
@@ -2576,6 +2863,10 @@ export function createWorld(canvas, episode) {
     const layout = group(scene, 0, 0, 0);
     if (name === 'campfire') {
       layouts.set(keyName, { layout, ...campfireSet(layout, episode.seed, light) });
+      continue;
+    }
+    if (name === 'car') {
+      layouts.set(keyName, { layout, ...carSet(layout, episode.seed) });
       continue;
     }
     if (name === 'podcast') {
@@ -2625,6 +2916,8 @@ export function createWorld(canvas, episode) {
   }
   const actors = {};
   for (const [id, spec] of Object.entries(episode.cast)) {
+    // Off-screen voices (rig "voice") speak lines but have no body.
+    if (spec.rig === 'voice') continue;
     actors[id] = spec.rig === 'human'
       ? human(group(scene, 0.21, 0.055, 0), spec)
       : mascot(group(scene, -0.32, 0.897, 1.10), spec);
@@ -2698,6 +2991,26 @@ export function createWorld(canvas, episode) {
     }
   }
   const prop = phoneProp(scene);
+  // Car dashboard clock: each beat either sets a time, flips from one time to
+  // another at an offset, or keeps the previous beat's time.
+  const carClockEntries = new Map();
+  {
+    let current = typeof episode.clock === 'string' ? episode.clock : '3:07';
+    for (const entry of episode.beats) {
+      const clock = entry.clock;
+      if (typeof clock === 'string') {
+        carClockEntries.set(entry.start, { from: clock, to: clock, at: 0 });
+        current = clock;
+      } else if (clock && typeof clock === 'object') {
+        carClockEntries.set(entry.start, { from: clock.from, to: clock.to, at: clock.at ?? 0 });
+        current = clock.to;
+      } else {
+        carClockEntries.set(entry.start, { from: current, to: current, at: 0 });
+      }
+    }
+  }
+  const castIds = Object.keys(actors);
+  const carFog = new THREE.Fog(0x070a15, 8, 44);
   function draw(t, beat) {
     const set = beat.set ?? episode.set;
     const classroomLesson = set === 'classroom' && episode.classroomLesson === true;
@@ -2711,7 +3024,11 @@ export function createWorld(canvas, episode) {
     const cafe = set === 'cafe';
     const sky = episode.skyline === 'reference' ? 0x0e1436 : 0x141737;
     renderer.setClearColor(set === 'podcast' ? 0x171321 : cafe ? 0x30315b : sky);
-    const { flames, firelight, embers } = layouts.get(activeLayoutKey);
+    const activeLayout = layouts.get(activeLayoutKey);
+    const { flames, firelight, embers } = activeLayout;
+    const carLayout = activeLayout.car ? activeLayout : null;
+    scene.fog = carLayout ? carFog : null;
+    if (carLayout) renderer.setClearColor(0x070a15);
     if (QUICK_PLACE_SET_IDS.has(set)) {
       const day = light === 'day';
       renderer.setClearColor(day ? 0xb7c9d2 : 0x11131e);
@@ -2770,7 +3087,9 @@ export function createWorld(canvas, episode) {
         // the original forward offset used by the desk and floor silhouettes.
         for (const foot of actor.footMeshes ?? []) foot.position.z = set === 'campfire' ? 0 : 0.12;
       }
-      const position = stagePosition(set, spec.rig);
+      const position = carLayout
+        ? new THREE.Vector3(CAR_SEAT_X[spec.seat] ?? CAR_SEAT_X.driver, 0.025, 0)
+        : stagePosition(set, spec.rig);
       if (classroomLesson) {
         if (spec.rig === 'human') position.set(0.94, 0.025, 0.35);
         else position.set(-0.90, 0.96, 0.05);
@@ -2814,7 +3133,8 @@ export function createWorld(canvas, episode) {
       : set === 'living-room' ? livingRoomCameras
       : set === 'cafe' ? cafeCameras
         : set === 'gym' || set === 'shop' || QUICK_PLACE_SET_IDS.has(set) ? floorSetCameras : undefined;
-    const shot = (flames && campfireCameras[shotName]) || roomCameras?.[shotName] || cameras[shotName];
+    const shot = (carLayout && (carCameras[shotName] ?? carCameras.two))
+      || (flames && campfireCameras[shotName]) || roomCameras?.[shotName] || cameras[shotName];
     const mascotSpec = Object.values(episode.cast).find(spec => spec.rig === 'mascot');
     const mascotRig = Object.values(actors).find(actor => !actor.elbows);
     const mascotHeadroom = shotName === 'mascot'
@@ -2986,12 +3306,33 @@ export function createWorld(canvas, episode) {
     camera.updateProjectionMatrix();
     camera.lookAt(cameraTarget);
     camera.rotateZ((shot.roll ?? 0) + (cameraStyle === 'dutch' ? 0.14 : 0));
+    if (carLayout) {
+      // Road vibration: a small, deterministic shake keeps the car moving.
+      camera.position.y += 0.006 * Math.sin(t * 23.0) + 0.004 * Math.sin(t * 37.0 + 1.3);
+      camera.rotateZ(0.0025 * Math.sin(t * 5.1));
+      camera.updateMatrixWorld(true);
+      for (const { object, z } of carLayout.scenery) {
+        const span = CAR_SCENERY_FAR - CAR_SCENERY_NEAR;
+        const offset = (((z - CAR_SCENERY_NEAR - CAR_SPEED * t) % span) + span) % span;
+        object.position.z = CAR_SCENERY_NEAR + offset;
+      }
+      const signCue = beat.sign;
+      if (signCue) {
+        carLayout.setSign(signCue.text ?? 'MILE 9');
+        carLayout.sign.position.z = 30 - CAR_SPEED * (time - (signCue.at ?? 0));
+        carLayout.sign.visible = carLayout.sign.position.z > -12 && carLayout.sign.position.z < 46;
+      } else {
+        carLayout.sign.visible = false;
+      }
+      carLayout.setClock(carClockAt(carClockEntries, beat.start, time,
+        typeof episode.clock === 'string' ? episode.clock : '3:07'));
+    }
     const talking = beat.speaker && time >= 0 && time < beat.speech;
     for (const [id, actor] of Object.entries(actors)) {
       const isHuman = episode.cast[id].rig === 'human';
       const fullBodyRoom = set === 'gym' || set === 'shop' || QUICK_PLACE_SET_IDS.has(set);
-      const seated = set === 'campfire' || set === 'living-room';
-      if (actor.lowerBody) actor.lowerBody.visible = fullBodyRoom || set === 'campfire';
+      const seated = set === 'campfire' || set === 'living-room' || set === 'car';
+      if (actor.lowerBody) actor.lowerBody.visible = fullBodyRoom || set === 'campfire' || set === 'car';
       if (actor.standingBody) actor.standingBody.visible = fullBodyRoom && !seated;
       if (actor.seatedBody) actor.seatedBody.visible = seated;
       if (actor.roastingStick) actor.roastingStick.visible = set === 'campfire';
@@ -3008,7 +3349,8 @@ export function createWorld(canvas, episode) {
       // The source Desk close-ups keep the listener as a cropped foreground edge.
       const keepDeskListenerAtFrameEdge = set === 'desk'
         && singleSubjectRig && episode.cast[id].rig !== singleSubjectRig;
-      actor.parent.visible = shotName === 'phone' ? episode.cast[id].rig === 'mascot'
+      actor.parent.visible = carLayout ? shotName !== 'black'
+        : shotName === 'phone' ? episode.cast[id].rig === 'mascot'
         : !singleSubjectRig || episode.cast[id].rig === singleSubjectRig || id === beat.speaker
           || supportsAction || keepDeskListenerAtFrameEdge;
       const active = talking && id === beat.speaker;
@@ -3088,7 +3430,14 @@ export function createWorld(canvas, episode) {
       const spinOnBodyPivot = spinning && (humanRig || (set === 'campfire' && actor.bodyPivot));
       actor.parent.rotation.y = spinOnBodyPivot ? 0
         : spinning ? spinYaw : isOtsListener && !campfireOtsGripListener ? otsListenerYaw : 0;
-      const baseFacingYaw = campfireOtsGripListener ? CAMPFIRE_MASCOT_YAW : isOtsListener ? 0
+      // In the car the driver mostly watches the road and the passenger turns
+      // toward the driver; both glance at whoever is talking.
+      const carSpeakerSeat = episode.cast[beat.speaker]?.seat;
+      const carYaw = spec.seat === 'driver'
+        ? (carSpeakerSeat === 'passenger' && talking ? -0.24 : -0.07)
+        : (carSpeakerSeat === 'driver' && talking ? 0.40 : 0.26);
+      const baseFacingYaw = carLayout ? carYaw
+        : campfireOtsGripListener ? CAMPFIRE_MASCOT_YAW : isOtsListener ? 0
         : (spec.rig === 'human' ? shot.gaze : (shot.mascotYaw ?? 0.13));
       actor.head.rotation.y = baseFacingYaw
         + 0.035 * Math.sin(t * 2.3) + (beat.action === 'glance' ? -0.36 * gesture : 0);
@@ -3259,6 +3608,23 @@ export function createWorld(canvas, episode) {
         const tap = 0.22 * Math.sin(14 * Math.PI * actionProgress);
         for (const armIndex of freeArmIndices) {
           actor.arms[armIndex].rotation.x = (-0.72 + (armIndex === 0 ? tap : -tap)) * gesture;
+        }
+      }
+      if (carLayout && spec.seat === 'driver') {
+        // Both hands rest on the wheel unless one is busy with an action.
+        for (const [armIndex, arm] of actor.arms.entries()) {
+          if (armIndex === actionArmIndex && actionActor === id && gesture > 0) continue;
+          const side = armIndex === 0 ? -1 : 1;
+          arm.rotation.x = CAR_WHEEL_ARM_PITCH;
+          arm.rotation.z = side * CAR_WHEEL_ARM_SPREAD;
+          actor.elbows[armIndex].rotation.x = CAR_WHEEL_ELBOW_PITCH;
+          actor.elbows[armIndex].rotation.y = 0;
+        }
+      } else if (carLayout) {
+        // The passenger rests both forearms on the lap.
+        for (const [armIndex, arm] of actor.arms.entries()) {
+          if (armIndex === actionArmIndex && actionActor === id && gesture > 0) continue;
+          actor.elbows[armIndex].rotation.x = CAR_LAP_ELBOW_PITCH;
         }
       }
       if (humanRig) {
@@ -3535,6 +3901,15 @@ export function createWorld(canvas, episode) {
       // Carry the phone lift and row reveal timing across adjoining dialogue beats.
       prop.phone.position.y = 1.68 - 0.24 * (1 - lift) ** 2 - 0.055 * settle;
       prop.update(beat.phone, phoneElapsed);
+    }
+    if (carLayout && shotName === 'black') {
+      // End cards and hard cuts: an empty black frame.
+      activeLayout.layout.visible = false;
+      scene.fog = null;
+      renderer.setClearColor(0x000000);
+      renderer.render(scene, camera);
+      activeLayout.layout.visible = true;
+      return shotName;
     }
     renderer.render(scene, camera);
     return shotName;

@@ -1,0 +1,78 @@
+{
+  "title": "MILE 9 - Part 1: Mile 9",
+  "set": "car",
+  "light": "night",
+  "seed": 9,
+  "clock": "3:07",
+  "captionMode": "beat",
+  "cast": {
+    "milo": {
+      "rig": "human",
+      "seat": "driver",
+      "reference": "milo.human.json",
+      "voiceId": "fFTWtnfNJV661LpjMrzv"
+    },
+    "dev": {
+      "rig": "human",
+      "seat": "passenger",
+      "reference": "dev-copy.human.json",
+      "voiceId": "bIHbv24MWmeRgasZH58o"
+    },
+    "backseat": {
+      "rig": "voice",
+      "displayName": "Back seat",
+      "voiceId": "bIHbv24MWmeRgasZH58o"
+    }
+  },
+  "soundscape": {
+    "voice": {
+      "model": "eleven_v4",
+      "settings": { "stability": 0.42, "similarity_boost": 0.8 }
+    },
+    "music": {
+      "prompt": "Very low dark ambient drone for a horror short, sub-bass hum, slow uneasy pulse, no melody, no drums, no vocals",
+      "volume": 0.13,
+      "duckRatio": 0.55
+    },
+    "ambience": { "volume": 0.16 },
+    "additionalSfx": [
+      { "beat": 1, "offset": 0.55, "prompt": "A road sign whooshing past an open car window at night, fast air rush", "duration": 1.0, "volume": 0.32 },
+      { "beat": 8, "offset": 1.45, "prompt": "A single soft electronic click of a car dashboard digital clock changing digits", "duration": 0.5, "volume": 0.45 },
+      { "beat": 13, "offset": 0.55, "prompt": "A road sign whooshing past an open car window at night, fast air rush", "duration": 1.0, "volume": 0.32 },
+      { "beat": 15, "offset": 0.30, "prompt": "Three slow heavy knocks on the inside of a car door from the back seat, close, muffled, dry", "duration": 2.0, "volume": 0.7 },
+      { "beat": 19, "offset": 0.0, "prompt": "A deep low cinematic sub-bass hit, then silence", "duration": 1.2, "volume": 0.5 },
+      { "beat": 19, "offset": 0.9, "prompt": "One single slow heavy knock on wood, close and dry", "duration": 0.8, "volume": 0.6 }
+    ]
+  },
+  "beats": [
+    { "shot": "road", "sign": { "at": 0.0, "text": "MILE 9" }, "hold": 2.2 },
+    { "shot": "passenger", "speaker": "dev", "delivery": ["nervous", "curious"], "action": "look", "actor": "dev", "actionAt": 0.0, "actionDuration": 0.9,
+      "text": "Didn't we just pass that sign?" },
+    { "shot": "driver", "speaker": "milo", "delivery": ["casual"], "text": "Every sign looks the same out here." },
+    { "shot": "passenger", "speaker": "dev", "delivery": ["nervous", "quiet"], "text": "It said mile nine." },
+    { "shot": "driver", "speaker": "milo", "mood": "smug", "delivery": ["sarcastic"], "text": "Okay?", "hold": 0.35 },
+    { "shot": "passenger", "camera": "push", "push": 0.22, "speaker": "dev", "delivery": ["nervous"],
+      "text": "So did the last one. And the one before that.",
+      "cuts": [ { "at": 1.35, "shot": "footwell" }, { "at": 2.2, "shot": "passenger" } ] },
+    { "shot": "driver", "speaker": "milo", "delivery": ["tired"], "action": "shake", "text": "Dev, it's three in the morning. You're tired." },
+    { "shot": "passenger", "speaker": "dev", "delivery": ["nervous", "quiet"],
+      "text": "Then why does the clock say 3:06?",
+      "clock": { "from": "3:07", "to": "3:06", "at": 1.45 },
+      "cuts": [ { "at": 0.85, "shot": "clock", "camera": "push", "push": 0.12 } ], "hold": 0.7 },
+    { "shot": "driver", "speaker": "milo", "mood": "shocked", "delivery": ["nervous"], "text": "It said 3:07 a minute ago." },
+    { "shot": "passenger", "speaker": "dev", "delivery": ["whisper", "nervous"], "text": "Exactly. It went backwards." },
+    { "shot": "driver", "speaker": "milo", "delivery": ["nervous"], "action": "shake", "text": "Clocks don't go backwards." },
+    { "shot": "passenger", "camera": "push", "push": 0.18, "pushDuration": 1.6, "speaker": "dev", "delivery": ["whisper"],
+      "text": "Roads don't go in circles either.", "hold": 0.3 },
+    { "shot": "road", "sign": { "at": 0.0, "text": "MILE 9" }, "hold": 2.0 },
+    { "shot": "driver", "speaker": "milo", "mood": "angry", "delivery": ["nervous"], "text": "Okay. I'm turning around." },
+    { "shot": "backseat", "camera": "push", "push": 0.15, "pushDuration": 2.0, "hold": 2.5,
+      "cuts": [ { "at": 1.85, "shot": "two" } ] },
+    { "shot": "driver", "speaker": "milo", "mood": "shocked", "delivery": ["whisper", "nervous"], "text": "Was that... in the car?", "hold": 0.4 },
+    { "shot": "backseat", "camera": "push", "push": 0.25, "pushDuration": 2.2, "speaker": "backseat",
+      "delivery": ["whisper"], "voiceTags": ["whisper"], "text": "Don't stop the car.", "hold": 0.6 },
+    { "shot": "passenger", "action": "look", "actor": "dev", "actionAt": 0.1, "actionDuration": 1.2, "hold": 1.4,
+      "cuts": [ { "at": 0.75, "shot": "driver", "camera": "push", "push": 0.12 } ] },
+    { "shot": "black", "card": { "title": "FOLLOW FOR PART 2", "subtitle": "Part 1 / 10", "at": 0.5 }, "hold": 3.2 }
+  ]
+}

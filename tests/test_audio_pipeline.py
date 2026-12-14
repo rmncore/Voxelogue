@@ -81,7 +81,7 @@ class AudioBuildTests(unittest.TestCase):
             return self.fixture_bytes
 
         with mock.patch.object(pipeline, "ROOT", self.root), \
-             mock.patch.object(audio_pipeline, "_find_key", return_value="offline-placeholder"), \
+             mock.patch.object(audio_pipeline, "_find_keys", return_value=["offline-placeholder"]), \
              mock.patch.object(audio_pipeline.AudioEngine, "_request", new=fake_request):
             output = pipeline.build(source, silent=False)
             first_requests = list(requests)
@@ -133,7 +133,7 @@ class AudioBuildTests(unittest.TestCase):
         output = self.root / "build" / "local-music-episode"
         timeline = [{"start": 0, "speech": 0.5, "set": "desk"}]
         episode = {"set": "desk", "soundscape": {"ambience": False, "sfx": []}}
-        with mock.patch.object(audio_pipeline, "_find_key", return_value="test-key"):
+        with mock.patch.object(audio_pipeline, "_find_keys", return_value=["test-key"]):
             engine = audio_pipeline.AudioEngine(self.root, source, output)
         with mock.patch.object(engine, "_cached_music", side_effect=audio_pipeline.AudioPipelineError("HTTP 402: unavailable")):
             self.assertEqual(engine.soundscape(episode, timeline, 1), [])
@@ -146,6 +146,31 @@ class AudioBuildTests(unittest.TestCase):
         self.assertEqual(engine.manifest["music"]["provider"], "file")
         self.assertTrue(clips[0]["path"].is_file())
         self.assertIn("automation", clips[0])
+
+    def test_backup_key_takes_over_when_primary_is_out_of_credits(self):
+        source = self.root / "backup-key-episode.json"
+        output = self.root / "build" / "backup-key-episode"
+        with mock.patch.object(audio_pipeline, "_find_keys", return_value=["primary-key", "backup-key"]):
+            engine = audio_pipeline.AudioEngine(self.root, source, output)
+        used = []
+
+        def once(method, url, payload=None, timeout=180, binary=False):
+            used.append(engine.api_key)
+            if engine.api_key == "primary-key":
+                raise audio_pipeline.AudioPipelineError("ElevenLabs returned HTTP 401: quota_exceeded")
+            return {"ok": True}
+
+        with mock.patch.object(engine, "_request_once", side_effect=once):
+            self.assertEqual(engine._request("GET", "https://example.invalid"), {"ok": True})
+        self.assertEqual(used, ["primary-key", "backup-key"])
+        self.assertIn("backup key", engine.warnings[0])
+
+        def other_error(method, url, payload=None, timeout=180, binary=False):
+            raise audio_pipeline.AudioPipelineError("ElevenLabs returned HTTP 404: voice_not_found")
+
+        with mock.patch.object(engine, "_request_once", side_effect=other_error):
+            with self.assertRaises(audio_pipeline.AudioPipelineError):
+                engine._request("GET", "https://example.invalid")
 
 
 if __name__ == "__main__":

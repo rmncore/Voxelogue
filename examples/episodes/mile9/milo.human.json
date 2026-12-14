@@ -1,0 +1,28 @@
+{
+  "format": "voxel-human-v1",
+  "character": {
+    "rig": "human",
+    "displayName": "Milo",
+    "description": "Milo · tinyvoxels lead. Mustard hoodie, messy dark hair, jeans, white sneakers",
+    "skin": "#D9A982",
+    "hair": "#2A1F1C",
+    "hairStyle": "messy-rounded",
+    "color": "#F1ECE2",
+    "cuff": "#B9862A",
+    "pants": "#3B4A63",
+    "shoes": "#ECEAE6",
+    "outfit": {
+      "shirtStyle": "tee",
+      "sleeveStyle": "long",
+      "pattern": "solid",
+      "patternColor": null,
+      "outerwear": {
+        "style": "hoodie",
+        "color": "#E0A93B",
+        "trim": "#B9862A"
+      },
+      "apron": null,
+      "pantsStyle": "jeans"
+    }
+  }
+}
