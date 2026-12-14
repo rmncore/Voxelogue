@@ -53,20 +53,20 @@ export function blinkClosure(t, seed = 0, forced = []) {
   return closure;
 }
 
-// Saccadic gaze: the eyes hold a point for 0.35-1.9 s, then jump to the next
-// in about 50 ms. Returns offsets in [-1, 1].
+// Saccadic gaze: the eyes hold a point for 0.9-2.8 s, then move to the next
+// in about 90 ms. Returns offsets in [-1, 1].
 export function saccadeGaze(t, seed = 0) {
   let start = 0;
   let previous = { x: 0, y: 0 };
   for (let i = 0; i < 2000; i++) {
     const r = hash1(i * 2.17 + seed * 5.3);
-    const duration = 0.35 + 1.55 * r;
+    const duration = 0.9 + 1.9 * r;
     const target = {
-      x: (hash1(i * 3.91 + seed * 1.7) * 2 - 1) * (r > 0.55 ? 0.35 : 0.9),
-      y: (hash1(i * 7.13 + seed * 2.9) * 2 - 1) * 0.55,
+      x: (hash1(i * 3.91 + seed * 1.7) * 2 - 1) * (r > 0.5 ? 0.3 : 0.7),
+      y: (hash1(i * 7.13 + seed * 2.9) * 2 - 1) * 0.4,
     };
     if (t < start + duration) {
-      const k = Math.min(1, Math.max(0, (t - start) / 0.05));
+      const k = Math.min(1, Math.max(0, (t - start) / 0.09));
       const s = k * k * (3 - 2 * k);
       return { x: previous.x + (target.x - previous.x) * s, y: previous.y + (target.y - previous.y) * s };
     }
@@ -115,3 +115,22 @@ export function pendulumAngles(t, length, amplitude, seed = 0) {
 }
 
 export const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+// Low-pass a per-frame sample array (for example 30 fps speech energy) with
+// a Gaussian kernel. Raw energy jumps every frame; driving the head and body
+// from it makes the characters shake, so body motion uses this instead.
+export function smoothSamples(samples, rate, t, sigma = 0.075, end = Infinity) {
+  if (!samples?.length || t < -3 * sigma || t > Math.min(end, samples.length / rate) + 3 * sigma) return 0;
+  const center = t * rate - 0.5;
+  const reach = Math.ceil(3 * sigma * rate);
+  let sum = 0;
+  let weights = 0;
+  for (let i = Math.floor(center) - reach; i <= Math.ceil(center) + reach; i++) {
+    const d = (i - center) / rate;
+    const w = Math.exp(-0.5 * (d / sigma) ** 2);
+    const inside = i >= 0 && i < samples.length && (i + 0.5) / rate < end;
+    sum += w * (inside ? samples[i] ?? 0 : 0);
+    weights += w;
+  }
+  return sum / weights;
+}

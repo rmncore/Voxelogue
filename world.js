@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { blinkClosure, saccadeGaze, springFollow, onset, pendulumAngles, smoothNoise, seedFrom, clamp }
+import { blinkClosure, saccadeGaze, springFollow, onset, pendulumAngles, smoothNoise, seedFrom, clamp,
+  smoothSamples }
   from './naturalism.js';
 
 const CAMPFIRE_MASCOT_YAW = -0.12;
@@ -3097,7 +3098,11 @@ export function createWorld(canvas, episode) {
       const isOtsListener = cameraStyle === 'ots' && id === otsListenerId;
       const campfireOtsGripListener = campfireOtsMascotListener && id === otsListenerId;
       const sample = Math.min(beat.energy.length - 1, Math.floor(time * 30));
-      const energy = active ? (beat.energy[sample] ?? 0) : 0;
+      // Lip sync reads the raw per-frame energy; the head and body read a
+      // smoothed copy so they move with the speech without jittering.
+      const mouthEnergy = active ? (beat.energy[sample] ?? 0) : 0;
+      const energy = active
+        ? (natural ? smoothSamples(beat.energy, 30, time, 0.09, beat.speech) : mouthEnergy) : 0;
       const actionActor = beat.actor ?? beat.speaker;
       const actionProgress = (time - (beat.actionAt ?? 0)) / (beat.actionDuration ?? 0.95);
       const gesture = actionActor === id && actionProgress > 0 && actionProgress < 1
@@ -3171,8 +3176,11 @@ export function createWorld(canvas, episode) {
         : spinning ? spinYaw : isOtsListener && !campfireOtsGripListener ? otsListenerYaw : 0;
       const baseFacingYaw = campfireOtsGripListener ? CAMPFIRE_MASCOT_YAW : isOtsListener ? 0
         : (spec.rig === 'human' ? shot.gaze : (shot.mascotYaw ?? 0.13));
+      // Idle head drift. The natural layer adds its own small motion, so it
+      // halves this base drift to keep the head calm rather than wobbly.
+      const idle = natural ? 0.5 : 1;
       actor.head.rotation.y = baseFacingYaw
-        + 0.035 * Math.sin(t * 2.3) + (beat.action === 'glance' ? -0.36 * gesture : 0);
+        + idle * 0.035 * Math.sin(t * 2.3) + (beat.action === 'glance' ? -0.36 * gesture : 0);
       if (set === 'desk' && cameraStyle === 'ots' && id === otsSpeakerId && spec.rig === 'mascot') {
         // The reverse camera is behind the mascot's default front; orient the
         // entire mascot toward it. Parent-mounted props then turn with the body
@@ -3208,8 +3216,8 @@ export function createWorld(canvas, episode) {
         ? (set === 'desk' && shotName === 'human'
           ? DESK_HUMAN_CLOSEUP_NOD_HEAD_PITCH : HUMAN_NOD_HEAD_PITCH)
         : (set === 'campfire' ? 0.20 : 0.66);
-      actor.head.rotation.x = -0.025 + 0.055 * Math.sin(t * 2.7) + nodPitch * nod;
-      actor.head.rotation.z = 0.025 * Math.sin(t * 1.8) + (beat.action === 'tilt' ? 0.20 * gesture : 0);
+      actor.head.rotation.x = -0.025 + idle * 0.055 * Math.sin(t * 2.7) + nodPitch * nod;
+      actor.head.rotation.z = idle * 0.025 * Math.sin(t * 1.8) + (beat.action === 'tilt' ? 0.20 * gesture : 0);
       if (spec.rig === 'human') actor.head.rotation.z -= 0.10 * nod;
       if (beat.action === 'facepalm') actor.head.rotation.x += 0.35 * gesture;
       if (beat.action === 'think' || beat.action === 'eyeroll') actor.head.rotation.x -= 0.22 * gesture;
@@ -3232,7 +3240,10 @@ export function createWorld(canvas, episode) {
       for (const [eyeIndex, eye] of actor.eyes.entries()) {
         eye.scale.y = THREE.MathUtils.lerp(1 + 0.08 * mascotListen, 0.12, lidClosure);
         // Brief squint on stressed syllables so the cube reads as speaking.
-        if (!humanRig && !blink && energy > 0.62) eye.scale.y *= 0.86;
+        if (!humanRig && !blink) {
+          eye.scale.y *= natural ? 1 - 0.14 * THREE.MathUtils.smoothstep(energy, 0.5, 0.75)
+            : energy > 0.62 ? 0.86 : 1;
+        }
         eye.rotation.z = 0;
         if (mood === 'happy' || mood === 'sad') eye.scale.y *= 0.72;
         if (mood === 'shocked') eye.scale.y *= 1.32;
@@ -3243,7 +3254,7 @@ export function createWorld(canvas, episode) {
         const reaction = beat.action === 'react' ? gesture : 0;
         const previous = active ? (beat.energy[sample - 1] ?? 0) : 0;
         const next = active ? (beat.energy[sample + 1] ?? 0) : 0;
-        const vowel = Math.max(energy, previous * 0.72, next * 0.58);
+        const vowel = Math.max(mouthEnergy, previous * 0.72, next * 0.58);
         actor.mouth.scale.y = 0.19 + Math.max(Math.sqrt(vowel) * 1.34, reaction * 0.53);
         actor.brows[0].position.y = 0.198 + 0.029 * reaction;
         actor.brows[1].position.y = 0.198 + 0.021 * reaction;
@@ -3451,8 +3462,8 @@ export function createWorld(canvas, episode) {
       }
       actor.head.position.y = (humanRig ? 2.17 - 0.10 * nod : actor.baseHeight) + 0.025 * energy;
       actor.head.position.z = humanRig ? 0.045 + 0.13 * nod : 0;
-      const bodyEnergy = active ? (energy * 2 + (beat.energy[sample - 2] ?? 0)
-        + (beat.energy[sample + 2] ?? 0)) * 0.25 : 0;
+      const bodyEnergy = !active ? 0 : natural ? energy * 0.85
+        : (energy * 2 + (beat.energy[sample - 2] ?? 0) + (beat.energy[sample + 2] ?? 0)) * 0.25;
       const breath = Math.sin(t * 2.35 + (humanRig ? 0 : 0.8));
       const sway = Math.sin(t * 1.55 + (humanRig ? 0.35 : 1.1));
       actor.parent.rotation.x = humanRig ? 0 : 0.011 * breath + 0.018 * bodyEnergy + 0.055 * nodHold;
@@ -3510,9 +3521,8 @@ export function createWorld(canvas, episode) {
           return p > -0.2 && p < 0.06 ? Math.sin(Math.PI * (p + 0.2) / 0.26) : 0;
         };
         const speakerEnergyAt = tt => {
-          if (!beat.speaker || tt < 0 || tt >= beat.speech) return 0;
-          const index = Math.min(beat.energy.length - 1, Math.max(0, Math.floor(tt * 30)));
-          return beat.energy[index] ?? 0;
+          if (!beat.speaker) return 0;
+          return smoothSamples(beat.energy, 30, tt, 0.09, beat.speech);
         };
         const myEnergyAt = tt => (beat.speaker === id ? speakerEnergyAt(tt) : 0);
         const liftScale = { hop: 0.32, celebrate: 0.24, slump: -0.17 }[beat.action] ?? 0;
